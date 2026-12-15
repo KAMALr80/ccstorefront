@@ -35,12 +35,12 @@ export function Footer() {
   }
 
   return (
-    <footer id="footer" className="mt-20 border-t border-cs-border bg-cs-bg">
+    <footer id="footer" className="mt-12 border-t sm:mt-20 border-cs-border bg-cs-bg">
       {site.newsletter_enabled !== false && (
         <div className="border-b border-cs-border bg-white">
-          <div className="container-1920 flex flex-col items-center justify-between gap-6 py-10 lg:flex-row">
+          <div className="container-1920 flex flex-col items-center justify-between gap-5 py-8 sm:gap-6 sm:py-10 lg:flex-row">
             <div className="space-y-1 text-center lg:text-left">
-              <h3 className="text-2xl font-extrabold text-cs-navy">{site.newsletter_title}</h3>
+              <h3 className="text-xl font-extrabold text-cs-navy sm:text-2xl">{site.newsletter_title}</h3>
               <p className="text-sm text-cs-muted">{site.newsletter_text}</p>
             </div>
             <form onSubmit={subscribe} className="flex w-full max-w-lg gap-2">
@@ -51,9 +51,9 @@ export function Footer() {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder={site.newsletter_placeholder}
                 aria-label={site.newsletter_placeholder || "Email address"}
-                className="flex-1 rounded-full border border-cs-border bg-cs-bg px-5 py-3 text-sm placeholder:text-[#9ca3af] focus:border-cs-navy focus:outline-none"
+                className="min-w-0 flex-1 rounded-full border border-cs-border bg-cs-bg px-5 py-3 text-sm placeholder:text-[#9ca3af] focus:border-cs-navy focus:outline-none"
               />
-              <button type="submit" disabled={sending} className="shrink-0 rounded-full bg-cs-red px-7 py-3 text-sm font-bold text-white transition hover:bg-cs-red-hover disabled:opacity-70">
+              <button type="submit" disabled={sending} className="shrink-0 rounded-full bg-cs-red px-5 py-3 text-sm font-bold sm:px-7 text-white transition hover:bg-cs-red-hover disabled:opacity-70">
                 {site.newsletter_button_text}
               </button>
             </form>
@@ -61,8 +61,8 @@ export function Footer() {
         </div>
       )}
 
-      <div className="container-1920 grid grid-cols-1 gap-10 py-14 md:grid-cols-2 lg:grid-cols-5">
-        <div className="space-y-4 lg:col-span-2">
+      <div className="container-1920 grid grid-cols-2 gap-x-6 gap-y-9 py-10 sm:gap-10 sm:py-14 lg:grid-cols-5">
+        <div className="col-span-2 space-y-4">
           <Link href="/" className="flex items-center" aria-label={site.site_name || "Home"}>
             {site.logo_url && <CmsImage src={site.logo_url} alt={site.site_name ?? ""} width={site.logo_width} height={site.logo_height} sizes="200px" className="h-12 w-auto shrink-0 object-contain" />}
           </Link>
@@ -75,8 +75,8 @@ export function Footer() {
 
         {(site.footer_columns ?? []).map((column, index) => (
           <div key={`${column.title}-${index}`}>
-            <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-cs-navy">{column.title}</h4>
-            <ul className="space-y-2.5 text-sm text-cs-muted">
+            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-cs-navy sm:mb-4 sm:text-sm">{column.title}</h4>
+            <ul className="space-y-2.5 text-[13.5px] text-cs-muted sm:text-sm">
               {column.links.map((link, linkIndex) => (
                 <li key={`${link.label}-${linkIndex}`}><Link href={href(link.url)} className="transition hover:text-cs-red">{link.label}</Link></li>
               ))}
@@ -85,8 +85,8 @@ export function Footer() {
         ))}
 
         {(site.business_hours ?? []).length > 0 && (
-          <div>
-            <h4 className="mb-4 text-sm font-bold uppercase tracking-wider text-cs-navy">{site.business_hours_title}</h4>
+          <div className="col-span-2 sm:col-span-1">
+            <h4 className="mb-3 text-[13px] font-bold uppercase tracking-wider text-cs-navy sm:mb-4 sm:text-sm">{site.business_hours_title}</h4>
             <ul className="space-y-2 text-sm text-cs-muted">
               {(site.business_hours ?? []).map((line, index) => <li key={index}>{line}</li>)}
             </ul>
@@ -95,9 +95,9 @@ export function Footer() {
       </div>
 
       <div className="border-t border-cs-border bg-white py-5">
-        <div className="container-1920 flex flex-col items-center justify-between gap-4 text-xs text-cs-muted sm:flex-row">
+        <div className="container-1920 flex flex-col items-center justify-between gap-3 text-center text-xs text-cs-muted sm:flex-row sm:gap-4 sm:text-left">
           <p>{site.footer_copyright}</p>
-          <div className="flex items-center gap-4 font-semibold text-cs-navy">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 font-semibold text-cs-navy">
             {(site.payment_labels ?? []).map((name, index) => <span key={`${name}-${index}`}>{name}</span>)}
           </div>
         </div>

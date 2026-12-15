@@ -527,7 +527,21 @@ export default function CheckoutPage() {
                 ← Edit in cart
               </Link>
             </div>
-            <div className="overflow-x-auto">
+            {/* Phones: one line per product (name, then quantity × price and the line total). */}
+            <ul className="divide-y divide-cs-border sm:hidden">
+              {items.map((item) => (
+                <li key={item.product_id} className="flex items-start justify-between gap-3 py-3 first:pt-1">
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-semibold leading-snug text-foreground">{item.name}</div>
+                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                      {item.sku} · {item.quantity} × ${item.price.toFixed(2)}
+                    </div>
+                  </div>
+                  <div className="shrink-0 text-[13px] font-extrabold text-cs-navy">${(item.price * item.quantity).toFixed(2)}</div>
+                </li>
+              ))}
+            </ul>
+            <div className="hidden overflow-x-auto sm:block">
             <table className="w-full sm:min-w-[560px]">
               <thead>
                 <tr>

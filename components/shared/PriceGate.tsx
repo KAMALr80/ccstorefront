@@ -32,8 +32,8 @@ export function PriceGate({ pricesVisible, children }: PriceGateProps) {
     }
     // The way in is the "Login to Buy" button next to this (see BuyGate); here it is only a note.
     return (
-      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-cs-muted">
-        <Lock size={13} />
+      <span className="inline-flex items-center gap-1.5 text-[11.5px] text-cs-muted sm:whitespace-nowrap sm:text-[12.5px]">
+        <Lock size={12} className="shrink-0" />
         {label("login_to_see_prices", "Login to see prices")}
       </span>
     );

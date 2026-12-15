@@ -161,9 +161,18 @@ html[data-theme="pallet"] {
     cursor: not-allowed;
   }
 
-  /* The fixed cart bar (CartBar) sets --cart-bar-height while it is shown, so the footer is never hidden under it. */
+  /* The fixed cart bar (CartBar) sets --cart-bar-height while it is shown, and phones have the tab bar
+     (MobileTabBar, --tabbar-height), so the footer is never hidden under them. */
+  :root {
+    --tabbar-height: 0px;
+  }
+  @media (max-width: 767px) {
+    :root {
+      --tabbar-height: calc(60px + env(safe-area-inset-bottom, 0px));
+    }
+  }
   body {
-    padding-bottom: var(--cart-bar-height, 0px);
+    padding-bottom: calc(var(--cart-bar-height, 0px) + var(--tabbar-height));
   }
 }
 
@@ -551,3 +560,11 @@ body {
   background-color: #ffffff !important;
 }
 
+
+/* Phones: a little less side padding so cards and banners get the room. */
+@media (max-width: 639px) {
+  .container-1920 {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+}

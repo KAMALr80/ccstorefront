@@ -56,7 +56,7 @@ export function CartBar({ onAddToCart, cta = "ADD TO CART", selectedCount }: Car
   // z-30: above page content, below the sticky header (z-40) and every overlay (menus, drawers, modals, z-50+),
   // so the mobile menu's last items are never hidden behind it.
   return (
-    <div ref={reserveHeight} className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-card/95 px-3 py-2.5 text-[11.5px] tracking-[0.04em] text-card-foreground shadow-[0_-4px_18px_rgba(0,0,0,0.10)] backdrop-blur-md sm:px-4 sm:py-3 md:px-8">
+    <div ref={reserveHeight} style={{ bottom: "var(--tabbar-height, 0px)" }} className="fixed left-0 right-0 z-30 flex items-center justify-between gap-3 border-t border-border bg-card/95 px-3 py-2.5 text-[11.5px] tracking-[0.04em] text-card-foreground shadow-[0_-4px_18px_rgba(0,0,0,0.10)] backdrop-blur-md sm:px-4 sm:py-3 md:px-8">
       {/* Left — cart summary: stacked on phones, one line from tablets up */}
       <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-4 md:gap-6">
         <span className="flex items-center gap-2 whitespace-nowrap">

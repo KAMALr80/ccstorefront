@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useSiteConfig } from "@/context/SiteConfigContext";
@@ -11,83 +11,68 @@ import { useWishlistCount } from "@/hooks/useWishlist";
 import { CmsImage, formatPrice, useSiteHref } from "./site";
 import { useStoreState } from "./StoreState";
 import { AccountMenu } from "./AccountMenu";
+import { LiveSearch } from "./LiveSearch";
 
-/** Sticky header: logo, category search, account, wishlist and cart, with the navigation bar under it. */
+/**
+ * Sticky header: logo, live search, account, wishlist and cart, with the navigation bar under it (wide screens).
+ * Phones and tablets get a menu button instead of the navigation bar (see MobileMenu).
+ */
 export function Header() {
   const { site } = useSiteConfig();
   const { isAuthenticated } = useAuth();
   const { itemCount, subtotal } = useCart();
   const wishlistCount = useWishlistCount();
-  const { data: categories = [] } = useCategories();
-  const { query, setQuery, categoryId, setCategoryId, setCartOpen } = useStoreState();
-  const pathname = usePathname();
-  const router = useRouter();
-  const isHome = pathname === "/";
-
-  // On the homepage the product sections filter as you type; the button scrolls to them.
-  // Elsewhere the search opens the shop results.
-  function submitSearch(event: FormEvent) {
-    event.preventDefault();
-    if (isHome) {
-      document.getElementById("deals")?.scrollIntoView({ behavior: "smooth" });
-      return;
-    }
-    const params = new URLSearchParams();
-    if (query.trim()) params.set("search", query.trim());
-    router.push(categoryId !== "all" ? `/category/${categoryId}${params.size ? `?${params}` : ""}` : `/shop${params.size ? `?${params}` : ""}`);
-  }
+  const { setCartOpen, menuOpen, setMenuOpen } = useStoreState();
 
   return (
     <header className="sticky top-0 z-40 border-b border-cs-border bg-white">
-      <div className="container-1920 py-5">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          {/* Logo + mobile cart */}
-          <div className="flex items-center justify-between">
-            <Link href="/" className="group flex items-center focus:outline-none" aria-label={site.site_name || "Home"}>
-              {site.logo_url && (
-                <CmsImage
-                  src={site.logo_url}
-                  alt={site.site_name ?? ""}
-                  width={site.logo_width}
-                  height={site.logo_height}
-                  sizes="240px"
-                  loading="eager"
-                  className="h-12 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.02] sm:h-14"
-                />
-              )}
-            </Link>
+      <div className="container-1920 py-3 sm:py-4 lg:py-5">
+        <div className="flex flex-col justify-between gap-3 sm:gap-4 lg:flex-row lg:items-center lg:gap-5">
+          {/* Menu button (phones and tablets), logo; account and cart on the right below lg. */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label={site.all_categories_label || "Menu"}
+                aria-expanded={menuOpen}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-cs-border bg-cs-bg text-cs-navy transition hover:bg-cs-navy hover:text-white lg:hidden"
+              >
+                <i className="fa-solid fa-bars-staggered text-[15px]" />
+              </button>
+              <Link href="/" className="group flex items-center focus:outline-none" aria-label={site.site_name || "Home"}>
+                {site.logo_url && (
+                  <CmsImage
+                    src={site.logo_url}
+                    alt={site.site_name ?? ""}
+                    width={site.logo_width}
+                    height={site.logo_height}
+                    sizes="240px"
+                    loading="eager"
+                    className="h-10 w-auto shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.02] sm:h-12 lg:h-14"
+                  />
+                )}
+              </Link>
+            </div>
 
             <div className="flex items-center gap-2.5 lg:hidden">
-              <AccountMenu compact />
-              <button type="button" onClick={() => setCartOpen(true)} aria-label={`${site.cart_label ?? ""} (${itemCount})`} className="flex items-center gap-2.5 rounded-full border border-cs-border bg-cs-bg px-3.5 py-2 text-xs font-bold text-cs-navy">
-                <i className="fa-solid fa-bag-shopping text-sm text-cs-red" />
-                <span className="rounded-full bg-cs-red px-1.5 py-0.5 text-[10px] text-white">{itemCount}</span>
+              <div className="hidden md:block">
+                <AccountMenu compact />
+              </div>
+              <Link href={isAuthenticated ? "/wishlist" : "/login"} aria-label={`Wishlist (${wishlistCount})`} className="relative hidden h-10 w-10 items-center justify-center rounded-full border border-cs-border bg-cs-bg text-cs-navy sm:flex">
+                <i className="fa-regular fa-heart text-[15px]" />
+                {wishlistCount > 0 && <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-cs-navy px-1 text-[9px] font-bold text-white">{wishlistCount}</span>}
+              </Link>
+              <button type="button" onClick={() => setCartOpen(true)} aria-label={`${site.cart_label ?? ""} (${itemCount})`} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-cs-red text-white shadow-xs transition hover:bg-cs-red-hover">
+                <i className="fa-solid fa-bag-shopping text-[15px]" />
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-white bg-cs-navy px-1 text-[9px] font-bold text-white">{itemCount}</span>
               </button>
             </div>
           </div>
 
-          {/* Search */}
+          {/* Search, with live results under it */}
           <div className="mx-auto w-full max-w-3xl flex-1">
-            <form role="search" onSubmit={submitSearch} className="flex items-center rounded-full border border-cs-border bg-cs-bg p-1.5 transition focus-within:border-cs-navy focus-within:bg-white">
-              <div className="hidden items-center border-r border-cs-border pl-4 pr-3 sm:flex">
-                <select aria-label="Category" value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className="cursor-pointer bg-transparent pr-2 text-xs font-semibold text-cs-navy focus:outline-none">
-                  <option value="all">{site.search_all_label}</option>
-                  {categories.map((category) => <option key={category.id} value={String(category.id)}>{category.name}</option>)}
-                </select>
-              </div>
-              <input
-                type="text"
-                aria-label={site.search_button_text || "Search"}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={site.search_placeholder}
-                className="w-full bg-transparent px-4 py-2 text-sm text-cs-text placeholder:text-cs-muted focus:outline-none"
-              />
-              <button type="submit" className="flex shrink-0 items-center gap-2 rounded-full bg-cs-red px-6 py-2.5 text-sm font-bold text-white transition hover:bg-cs-red-hover">
-                <i className="fa-solid fa-magnifying-glass text-xs" />
-                <span className="hidden sm:inline">{site.search_button_text}</span>
-              </button>
-            </form>
+            <LiveSearch withCategory inputId="site-search" />
           </div>
 
           {/* Account, wishlist, cart */}
@@ -141,22 +126,23 @@ function NavigationBar() {
   }, [menuOpen]);
 
   return (
-    <div className="border-t border-cs-border bg-white">
-      <div className="container-1920 flex h-14 items-center justify-between">
-        <div className="flex h-full items-center gap-8">
-          <div ref={menuRef} className="group relative flex h-full items-center">
-            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} className="flex items-center gap-3 rounded-full bg-cs-red px-6 py-2.5 text-sm font-bold text-white transition hover:bg-cs-red-hover">
+    <div className="hidden border-t border-cs-border bg-white lg:block">
+      <div className="container-1920 flex h-14 items-center justify-between gap-4">
+        <div className="flex h-full min-w-0 flex-1 items-center gap-4 lg:gap-8">
+          <div ref={menuRef} className="group relative flex h-full shrink-0 items-center">
+            <button type="button" onClick={() => setMenuOpen((open) => !open)} aria-expanded={menuOpen} className="flex items-center gap-2.5 whitespace-nowrap rounded-full bg-cs-red px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-cs-red-hover sm:gap-3 sm:px-6 sm:text-sm">
               <i className="fa-solid fa-bars" />
               <span>{site.all_categories_label}</span>
-              <i className="fa-solid fa-chevron-down ml-2 text-[10px]" />
+              <i className="fa-solid fa-chevron-down ml-0.5 text-[10px] sm:ml-2" />
             </button>
 
-            <div className={`${menuOpen ? "block" : "hidden"} absolute left-0 top-full z-50 w-72 rounded-[1rem] border border-cs-border bg-white py-2.5 shadow-xl group-hover:block`}>
+            <div className={`${menuOpen ? "block" : "hidden"} absolute left-0 top-full z-50 max-h-[70vh] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-[1rem] border border-cs-border bg-white py-2.5 shadow-xl lg:max-h-none lg:overflow-visible lg:group-hover:block`}>
               <CategoryMenu onNavigate={() => setMenuOpen(false)} />
             </div>
           </div>
 
-          <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-semibold text-cs-text md:flex">
+          {/* Phones and tablets swipe the links sideways; from lg they sit in one row as before. */}
+          <nav aria-label="Main" className="category-track -mr-4 flex h-full min-w-0 flex-1 items-center gap-5 overflow-x-auto whitespace-nowrap pr-4 text-[13px] font-semibold text-cs-text sm:text-sm lg:mr-0 lg:gap-7 lg:overflow-visible lg:pr-0">
             {(site.nav_links ?? []).map((link, index) => {
               const active = !link.url.startsWith("#") && link.url === pathname;
               return (
@@ -208,7 +194,7 @@ function CategoryMenu({ onNavigate }: { onNavigate: () => void }) {
               {children.length > 0 && <i className="fa-solid fa-chevron-right text-[10px] text-cs-muted" />}
             </Link>
             {children.length > 0 && (
-              <div className="invisible absolute left-full top-0 z-50 -ml-1 w-64 rounded-[1rem] border border-cs-border bg-white py-2.5 opacity-0 shadow-xl transition group-hover/cat:visible group-hover/cat:opacity-100">
+              <div className="invisible absolute left-full top-0 z-50 -ml-1 w-64 max-lg:hidden rounded-[1rem] border border-cs-border bg-white py-2.5 opacity-0 shadow-xl transition group-hover/cat:visible group-hover/cat:opacity-100">
                 <Link href={`/category/${category.id}`} onClick={onNavigate} className="block px-5 py-2 text-xs font-bold uppercase tracking-wider text-cs-red hover:underline">
                   {category.name}
                 </Link>

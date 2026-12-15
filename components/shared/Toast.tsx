@@ -77,7 +77,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div data-toast-region aria-live="polite" aria-atomic="false" className="pointer-events-none fixed bottom-6 right-6 z-[80] flex flex-col items-end gap-2">
+      <div data-toast-region aria-live="polite" aria-atomic="false" style={{ bottom: "calc(var(--tabbar-height, 0px) + var(--cart-bar-height, 0px) + 1rem)" }} className="pointer-events-none fixed right-4 z-[80] sm:right-6 flex flex-col items-end gap-2">
         {toasts.map((toast) => (
           <div
             key={toast.id}

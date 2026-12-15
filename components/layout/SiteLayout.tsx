@@ -4,8 +4,13 @@ import { Header } from "@/components/cstore/Header";
 import { Footer } from "@/components/cstore/Footer";
 import { CartDrawer } from "@/components/cstore/CartDrawer";
 import { StoreStateProvider } from "@/components/cstore/StoreState";
+import { MobileMenu } from "@/components/cstore/MobileMenu";
+import { MobileTabBar } from "@/components/cstore/MobileTabBar";
 
-/** Storefront frame (Central C-Store design): top bar, sticky header + navigation, page, footer, cart drawer. */
+/**
+ * Storefront frame (Central C-Store design): top bar, sticky header + navigation, page, footer, cart drawer;
+ * on phones and tablets also the slide-in menu, and on phones the bottom tab bar.
+ */
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <StoreStateProvider>
@@ -17,6 +22,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         <Footer />
       </div>
       <CartDrawer />
+      <MobileMenu />
+      <MobileTabBar />
     </StoreStateProvider>
   );
 }

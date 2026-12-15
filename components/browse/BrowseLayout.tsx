@@ -58,7 +58,10 @@ const noopSubscribe = () => () => {};
 
 function readSavedView(): "list" | "grid" {
   try {
-    return localStorage.getItem(VIEW_KEY) === "grid" ? "grid" : "list";
+    const saved = localStorage.getItem(VIEW_KEY);
+    if (saved === "grid" || saved === "list") return saved;
+    // No choice yet: cards on phones, the list from tablets up.
+    return window.matchMedia("(max-width: 767px)").matches ? "grid" : "list";
   } catch {
     return "list";
   }

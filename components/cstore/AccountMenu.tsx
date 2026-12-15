@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useSiteConfig } from "@/context/SiteConfigContext";
 import { useWishlistCount } from "@/hooks/useWishlist";
@@ -12,7 +12,7 @@ import { useLabel } from "./site";
 const PRIVATE_PATHS = ["/account", "/orders", "/wishlist", "/compare", "/checkout"];
 const isPrivatePath = (path: string) => PRIVATE_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 
-const ITEMS = [
+export const ACCOUNT_LINKS = [
   { key: "account_menu_profile", label: "Edit Profile", href: "/account/profile", icon: "fa-regular fa-user" },
   { key: "account_menu_addresses", label: "Manage Addresses", href: "/account/addresses", icon: "fa-solid fa-location-dot" },
   { key: "account_menu_password", label: "Change Password", href: "/account/password", icon: "fa-solid fa-key" },
@@ -22,19 +22,41 @@ const ITEMS = [
 ] as const;
 
 /**
+ * Sign out. On a private page it leaves the page first and signs out once it is gone, so the page does not send
+ * the visitor to the login page.
+ */
+export function useSignOut() {
+  const { logout } = useAuth();
+  const pathname = usePathname();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    if (!signingOut || isPrivatePath(pathname)) return;
+    void logout().finally(() => setSigningOut(false));
+  }, [signingOut, pathname, logout]);
+
+  const signOut = useCallback(() => {
+    if (isPrivatePath(pathname)) router.push("/");
+    setSigningOut(true);
+  }, [pathname, router]);
+
+  return { signOut, signingOut };
+}
+
+/**
  * The header's account control. Signed out: a link to the login page. Signed in: a button that opens the
  * account menu (profile, addresses, password, orders, wishlist, compare, sign out).
  * `compact` is the icon-only version used on phones and tablets.
  */
 export function AccountMenu({ compact = false }: { compact?: boolean }) {
   const { site } = useSiteConfig();
-  const { isAuthenticated, user, logout } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const wishlistCount = useWishlistCount();
   const label = useLabel();
   const pathname = usePathname();
-  const router = useRouter();
+  const { signOut: startSignOut, signingOut } = useSignOut();
   const [open, setOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
@@ -57,12 +79,6 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
-
-  // Signing out on a private page: leave it first, then sign out, so the page does not send the visitor to login.
-  useEffect(() => {
-    if (!signingOut || isPrivatePath(pathname)) return;
-    void logout().finally(() => setSigningOut(false));
-  }, [signingOut, pathname, logout]);
 
   const [openedOn, setOpenedOn] = useState(pathname);
   if (openedOn !== pathname) {
@@ -94,8 +110,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
 
   function signOut() {
     setOpen(false);
-    if (isPrivatePath(pathname)) router.push("/");
-    setSigningOut(true);
+    startSignOut();
   }
 
   function openWithKeyboard(event: ReactKeyboardEvent<HTMLButtonElement>) {
@@ -159,7 +174,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           </div>
 
           <div className="py-2">
-            {ITEMS.map((item) => (
+            {ACCOUNT_LINKS.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
