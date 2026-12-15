@@ -35,7 +35,7 @@ function ImageGallery({ images, name }: { images: { url: string; is_primary: boo
 
   if (sorted.length === 0) {
     return (
-      <div className="aspect-[4/3] relative overflow-hidden rounded-[1rem] border border-cs-border bg-white">
+      <div className="aspect-square relative overflow-hidden rounded-[1rem] bg-white sm:aspect-[4/3] sm:border sm:border-cs-border">
         <NoImage />
       </div>
     );
@@ -44,7 +44,8 @@ function ImageGallery({ images, name }: { images: { url: string; is_primary: boo
   return (
     <div className="flex flex-col gap-3">
       {/* Main image */}
-      <div className="group aspect-[4/3] relative overflow-hidden rounded-[1rem] border border-cs-border bg-white">
+      {/* Phones: one frame (the page card), a square photo. Wider screens: the framed 4:3 photo. */}
+      <div className="group aspect-square relative overflow-hidden rounded-[1rem] bg-white sm:aspect-[4/3] sm:border sm:border-cs-border">
         <ZoomImage
           key={sorted[active].url}
           src={sorted[active].url}
@@ -79,7 +80,7 @@ function ImageGallery({ images, name }: { images: { url: string; is_primary: boo
 
       {/* Thumbnails */}
       {sorted.length > 1 && (
-        <div className="flex gap-2 overflow-x-auto">
+        <div className="category-track flex gap-2 overflow-x-auto">
           {sorted.map((img, i) => (
             <button
               key={i}
@@ -223,7 +224,7 @@ function SimpleAddToCart({ product }: { product: Product }) {
           disabled={qty < 1 || !product.in_stock || adding}
           aria-busy={adding || undefined}
           title={product.in_stock ? "Add to Cart" : "This product is out of stock"}
-          className="flex-1 rounded-full bg-primary px-6 py-2 text-[13px] font-bold tracking-[0.04em] uppercase text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="min-h-11 flex-1 rounded-full bg-primary px-6 py-2.5 text-[13px] font-bold sm:min-h-0 sm:py-2 tracking-[0.04em] uppercase text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           {!product.in_stock ? "Out of stock" : adding ? "Adding…" : "Add to cart"}
         </button>
@@ -326,12 +327,13 @@ function GroupedVariantTable({ product }: { product: Product }) {
   }
 
   return (
-    <div className="mt-6 pb-24">
-      <div className="text-[10px] font-medium tracking-[0.08em] uppercase text-muted-foreground pb-2 mb-0">
-        Variants · {children.length} SKUs
+    <div>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="text-[17px] font-extrabold tracking-tight text-cs-navy sm:text-[18px]">Choose variants</h2>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">{children.length} SKUs</span>
       </div>
       {/* Phones: one card per variant, nothing scrolls sideways. */}
-      <ul className="overflow-hidden rounded-lg border border-border bg-card shadow-sm sm:hidden">
+      <ul className="overflow-hidden rounded-[1rem] border border-cs-border bg-card shadow-xs sm:hidden">
         {children.map((child) => {
           const qty = qtys[child.id] ?? 0;
           const price = child.current_price ?? child.sale_price ?? 0;
@@ -356,7 +358,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
         })}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-lg border border-border bg-card shadow-sm sm:block">
+      <div className="hidden overflow-x-auto rounded-[1rem] border border-cs-border bg-card shadow-xs sm:block">
         <table className="w-full text-[12px]">
           <thead>
             <tr>
@@ -403,7 +405,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
       </div>
 
       <BuyGate placeholderClassName="mt-4 h-10 w-full" fallback={<div className="mt-4"><LoginToBuy className="py-3" /></div>}>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-4 flex flex-col-reverse items-center justify-between gap-2 sm:flex-row sm:gap-3">
         <span className="text-[11px] text-muted-foreground">
           {selectedCount} variant{selectedCount !== 1 ? "s" : ""} selected
         </span>
@@ -413,7 +415,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
           disabled={selectedCount === 0 || adding}
           aria-busy={adding || undefined}
           title={selectedCount === 0 ? "Choose a quantity for at least one variant" : "Add the selected variants to your cart"}
-          className="rounded-full bg-primary px-6 py-2 text-[13px] font-bold tracking-[0.04em] uppercase text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="min-h-11 w-full rounded-full bg-primary px-6 py-2.5 text-[13px] sm:min-h-0 sm:w-auto sm:py-2 font-bold tracking-[0.04em] uppercase text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Add to cart ({selectedCount})
         </button>
@@ -433,19 +435,20 @@ function SpecStrip({ attributes }: { attributes?: Record<string, string> }) {
   const entries = Object.entries(attributes);
 
   return (
-    <div className="mx-4 mt-6 overflow-hidden rounded-[1.5rem] border border-cs-border bg-card shadow-xs md:mx-6 lg:mx-8">
+    <div className="mx-4 mt-6 overflow-hidden rounded-[1.25rem] border border-cs-border bg-card shadow-xs sm:rounded-[1.5rem] md:mx-6 lg:mx-8">
       <div className="px-4 md:px-6 lg:px-8 py-4 border-b border-border">
-        <span className="text-[16px] font-extrabold tracking-tight text-cs-navy">
+        <h2 className="text-[16px] font-extrabold tracking-tight text-cs-navy">
           Product specifications
-        </span>
+        </h2>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:divide-x divide-border">
+      {/* Two columns on phones and tablets, three on wide screens; the last row's bottom line is hidden by the frame. */}
+      <div className="-mb-px grid grid-cols-2 lg:grid-cols-3">
         {entries.map(([key, value]) => (
-          <div key={key} className="px-4 md:px-6 lg:px-8 py-5 border-b border-border">
+          <div key={key} className="min-w-0 border-b border-border px-4 py-4 max-lg:odd:border-r md:px-6 lg:px-8 lg:py-5 lg:[&:not(:nth-child(3n))]:border-r">
             <div className="text-[10px] font-medium tracking-[0.06em] uppercase text-muted-foreground mb-1">
               {key}
             </div>
-            <div className="text-[13px] text-foreground">{value}</div>
+            <div className="break-words text-[13px] font-semibold text-foreground">{value}</div>
           </div>
         ))}
       </div>
@@ -498,16 +501,16 @@ export function ProductDetail({ id, initialProduct }: { id: string; initialProdu
   ];
 
   return (
-    <div className="min-h-screen bg-cs-bg pb-28 md:pb-20">
+    <div className="bg-cs-bg pb-4 md:pb-10">
       {/* Breadcrumb */}
       <div className="px-4 md:px-6 lg:px-8 py-3.5 bg-transparent">
         <Breadcrumb items={crumbs} singleLine />
       </div>
 
       {/* Hero */}
-      <div className="mx-4 mt-1 grid grid-cols-1 gap-0 overflow-hidden rounded-[1.5rem] border border-cs-border bg-card shadow-xs md:mx-6 md:grid-cols-2 lg:mx-8">
+      <div className="mx-4 mt-1 grid grid-cols-1 gap-0 overflow-hidden rounded-[1.25rem] border border-cs-border bg-card shadow-xs sm:rounded-[1.5rem] md:mx-6 md:grid-cols-2 lg:mx-8">
         {/* Left: images */}
-        <div className="min-w-0 p-4 md:p-6 lg:p-8 md:border-r border-b md:border-b-0 border-border bg-card">
+        <div className="min-w-0 p-3 sm:p-4 md:p-6 lg:p-8 md:border-r border-b md:border-b-0 border-border bg-card">
           <ImageGallery images={images} name={product.name} />
         </div>
 
@@ -524,7 +527,7 @@ export function ProductDetail({ id, initialProduct }: { id: string; initialProdu
           )}
 
           {/* Name */}
-          <h1 className="text-[26px] md:text-[30px] lg:text-[38px] leading-[1.1] font-extrabold tracking-tight mt-1 text-cs-navy">
+          <h1 className="text-[22px] sm:text-[26px] md:text-[30px] lg:text-[38px] leading-[1.15] sm:leading-[1.1] font-extrabold tracking-tight mt-1 text-cs-navy">
             {product.name}
           </h1>
 
@@ -586,7 +589,7 @@ export function ProductDetail({ id, initialProduct }: { id: string; initialProdu
 
       {/* Grouped variant table */}
       {product.type === "grouped" && (
-        <div className="px-4 md:px-6 lg:px-8 py-6 overflow-x-auto">
+        <div className="px-4 pt-6 md:px-6 lg:px-8">
           <GroupedVariantTable product={product} />
         </div>
       )}
