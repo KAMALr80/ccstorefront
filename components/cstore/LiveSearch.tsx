@@ -195,7 +195,7 @@ export function LiveSearch({ withCategory = false, inputId }: { withCategory?: b
                         className={`flex items-center gap-3 rounded-[0.75rem] p-2 transition ${index === active ? "bg-cs-bg" : "hover:bg-cs-bg"}`}
                       >
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[0.6rem] border border-cs-border bg-white p-1">
-                          {image && <CmsImage src={image} alt="" width={128} height={128} sizes="44px" className="h-full w-full object-contain" />}
+                          {image && <CmsImage src={image} alt="" width={128} height={128} sizes="44px" loading="eager" className="h-full w-full object-contain" />}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-1 text-[13px] font-bold text-cs-navy">{product.name}</span>
