@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { StockDot } from "./StockDot";
 import { QtyStepper } from "./QtyStepper";
 import { PriceGate } from "./PriceGate";
+import { BuyGate, LoginToBuy } from "./BuyGate";
 import { type Product } from "@/hooks/useProducts";
 
 export type { Product };
@@ -185,11 +186,13 @@ export function ProductTable({
             {isGrouped ? (
               <span className="font-mono text-[11px] text-muted-foreground">— expand —</span>
             ) : (
-              <QtyStepper
-                value={qtyMap[p.id] ?? 0}
-                onChange={(n) => setQty(p.id, n)}
-                disabled={!p.in_stock}
-              />
+              <BuyGate fallback={<LoginToBuy className="whitespace-nowrap px-3 py-1.5 text-[11px]" />} placeholderClassName="ml-auto h-8 w-24">
+                <QtyStepper
+                  value={qtyMap[p.id] ?? 0}
+                  onChange={(n) => setQty(p.id, n)}
+                  disabled={!p.in_stock}
+                />
+              </BuyGate>
             )}
           </td>
         </tr>

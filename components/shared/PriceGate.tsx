@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Lock } from "lucide-react";
 import { type ReactNode } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { useLabel } from "@/components/cstore/site";
 
 interface PriceGateProps {
   pricesVisible: boolean;
@@ -12,6 +12,7 @@ interface PriceGateProps {
 
 export function PriceGate({ pricesVisible, children }: PriceGateProps) {
   const { isAuthenticated, isApproved, isLoading } = useAuth();
+  const label = useLabel();
 
   if (!pricesVisible) {
     // Server-rendered pages carry the guest copy (no prices). While the account is still loading, or for an
@@ -29,14 +30,12 @@ export function PriceGate({ pricesVisible, children }: PriceGateProps) {
         </span>
       );
     }
+    // The way in is the "Login to Buy" button next to this (see BuyGate); here it is only a note.
     return (
-      <Link
-        href="/login"
-        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary no-underline transition-colors hover:text-primary/80"
-      >
-        <Lock size={11} />
-        Sign in to see prices
-      </Link>
+      <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-cs-muted">
+        <Lock size={13} />
+        {label("login_to_see_prices", "Login to see prices")}
+      </span>
     );
   }
 

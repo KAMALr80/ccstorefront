@@ -15,6 +15,7 @@ import { Breadcrumb } from "@/components/shared/Breadcrumb";
 import { PriceGate } from "@/components/shared/PriceGate";
 import { StockDot } from "@/components/shared/StockDot";
 import { CartBar } from "@/components/shared/CartBar";
+import { BuyGate, LoginToBuy } from "@/components/shared/BuyGate";
 import { ProductActions } from "@/components/product/ProductActions";
 import { MoreFromBrand } from "@/components/product/MoreFromBrand";
 import { useToast } from "@/components/shared/Toast";
@@ -213,6 +214,7 @@ function SimpleAddToCart({ product }: { product: Product }) {
 
   return (
     <div className="mt-4">
+      <BuyGate placeholderClassName="h-10 w-full">
       <div className="flex items-center gap-3">
         <QtyStepper value={qty} onChange={(n) => setQty(Math.min(max, Math.max(1, n)))} min={1} max={max} disabled={!product.in_stock} />
         <button
@@ -233,6 +235,7 @@ function SimpleAddToCart({ product }: { product: Product }) {
           <span className="text-[15px] font-semibold text-foreground">{money(price * qty)}</span>
         </p>
       )}
+      </BuyGate>
     </div>
   );
 }
@@ -344,7 +347,9 @@ function GroupedVariantTable({ product }: { product: Product }) {
                 {qty > 0 && price > 0 && <p className="mt-0.5 text-[11px] text-muted-foreground">Line total ${(qty * price).toFixed(2)}</p>}
               </div>
               <div className="shrink-0">
-                <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                <BuyGate fallback={null} placeholderClassName="h-8 w-24">
+                  <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                </BuyGate>
               </div>
             </li>
           );
@@ -383,7 +388,9 @@ function GroupedVariantTable({ product }: { product: Product }) {
                     <StockDot inStock={child.in_stock} stockQuantity={child.stock_quantity} />
                   </td>
                   <td className={`${TD} text-right`}>
-                    <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                    <BuyGate fallback={<span className="text-muted-foreground">—</span>} placeholderClassName="ml-auto h-8 w-24">
+                      <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                    </BuyGate>
                   </td>
                   <td className={`${TD} hidden sm:table-cell text-right text-foreground`}>
                     {qty > 0 && price > 0 ? `$${(qty * price).toFixed(2)}` : "—"}
@@ -395,6 +402,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
         </table>
       </div>
 
+      <BuyGate placeholderClassName="mt-4 h-10 w-full" fallback={<div className="mt-4"><LoginToBuy className="py-3" /></div>}>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <span className="text-[11px] text-muted-foreground">
           {selectedCount} variant{selectedCount !== 1 ? "s" : ""} selected
@@ -410,6 +418,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
           Add to cart ({selectedCount})
         </button>
       </div>
+      </BuyGate>
 
       <CartBar />
     </div>

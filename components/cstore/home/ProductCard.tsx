@@ -2,16 +2,23 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/components/shared/Toast";
 import { PriceGate } from "@/components/shared/PriceGate";
+import { BuyGate, LoginToBuy } from "@/components/shared/BuyGate";
 import type { Product } from "@/hooks/useProducts";
 import { imageVariant } from "@/lib/imageVariants";
 import { CmsImage, formatPrice, useLabel } from "../site";
 
-/** Product card: badge, square photo, category, name, price (old price struck through when on sale) and "Add". */
+/**
+ * Product card: badge, square photo, category, name, price (old price struck through when on sale) and "Add".
+ * Signed-out visitors get "Login to see prices" (unless guest prices are on) and "Login to Buy" instead of "Add".
+ */
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
+  const { isAuthenticated, isLoading } = useAuth();
+  const signedOut = !isLoading && !isAuthenticated;
   const toast = useToast();
   const label = useLabel();
   const [adding, setAdding] = useState(false);
@@ -34,6 +41,13 @@ export function ProductCard({ product }: { product: Product }) {
     result.notices?.forEach((notice) => toast.info(notice));
   }
 
+  const priceTag = (
+    <div>
+      <span className="text-lg font-extrabold text-cs-navy">{formatPrice(price)}</span>
+      {oldPrice !== null && oldPrice !== undefined && <span className="ml-1.5 text-xs text-cs-muted line-through">{formatPrice(oldPrice)}</span>}
+    </div>
+  );
+
   return (
     <div className="gromark-card group relative flex flex-col justify-between rounded-[1rem] border border-cs-border bg-white p-4">
       <div>
@@ -52,24 +66,28 @@ export function ProductCard({ product }: { product: Product }) {
         </h3>
       </div>
 
-      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-cs-border pt-3.5">
-        <PriceGate pricesVisible={product.prices_visible}>
-          <div>
-            <span className="text-lg font-extrabold text-cs-navy">{formatPrice(price)}</span>
-            {oldPrice !== null && oldPrice !== undefined && <span className="ml-1.5 text-xs text-cs-muted line-through">{formatPrice(oldPrice)}</span>}
-          </div>
-        </PriceGate>
+      {signedOut ? (
+        <div className="mt-3.5 space-y-3 border-t border-cs-border pt-3.5">
+          <PriceGate pricesVisible={product.prices_visible}>{priceTag}</PriceGate>
+          <LoginToBuy />
+        </div>
+      ) : (
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-cs-border pt-3.5">
+          <PriceGate pricesVisible={product.prices_visible}>{priceTag}</PriceGate>
 
-        <button
-          type="button"
-          onClick={add}
-          disabled={adding || !product.in_stock}
-          className="flex items-center gap-1.5 rounded-full border border-cs-border bg-cs-bg px-3.5 py-2 text-xs font-bold text-cs-navy transition hover:border-cs-red hover:bg-cs-red hover:text-white disabled:opacity-60"
-        >
-          <i className="fa-solid fa-plus text-[10px]" />
-          <span>{label("add_to_cart", "Add")}</span>
-        </button>
-      </div>
+          <BuyGate placeholderClassName="h-8 w-20">
+            <button
+              type="button"
+              onClick={add}
+              disabled={adding || !product.in_stock}
+              className="flex items-center gap-1.5 rounded-full border border-cs-border bg-cs-bg px-3.5 py-2 text-xs font-bold text-cs-navy transition hover:border-cs-red hover:bg-cs-red hover:text-white disabled:opacity-60"
+            >
+              <i className="fa-solid fa-plus text-[10px]" />
+              <span>{label("add_to_cart", "Add")}</span>
+            </button>
+          </BuyGate>
+        </div>
+      )}
     </div>
   );
 }

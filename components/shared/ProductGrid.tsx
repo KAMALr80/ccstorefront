@@ -7,6 +7,7 @@ import { NoImage } from "@/components/shared/NoImage";
 import { StockDot } from "./StockDot";
 import { QtyStepper } from "./QtyStepper";
 import { PriceGate } from "./PriceGate";
+import { BuyGate } from "./BuyGate";
 import { type Product } from "@/hooks/useProducts";
 
 interface ProductGridProps {
@@ -164,11 +165,13 @@ export function ProductGrid({
                     {p.children!.length} variants →
                   </Link>
                 ) : (
-                  <QtyStepper
-                    value={qtyMap[p.id] ?? 0}
-                    onChange={(n) => setQty(p.id, n)}
-                    disabled={!p.in_stock}
-                  />
+                  <BuyGate>
+                    <QtyStepper
+                      value={qtyMap[p.id] ?? 0}
+                      onChange={(n) => setQty(p.id, n)}
+                      disabled={!p.in_stock}
+                    />
+                  </BuyGate>
                 )}
               </div>
             </div>
