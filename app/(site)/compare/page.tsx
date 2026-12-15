@@ -42,7 +42,7 @@ function CompareTable() {
       <div className="flex h-52 flex-col items-center justify-center gap-4 rounded-lg border border-border bg-card px-4 text-center shadow-sm">
         <GitCompare size={32} className="text-muted-foreground" />
         <p className="text-[13px] text-muted-foreground">No products to compare yet. Use “Compare” on a product page to add up to {compare.max}.</p>
-        <Link href="/shop" className="inline-flex min-h-10 items-center bg-primary px-5 text-[12px] font-semibold uppercase tracking-[0.06em] text-primary-foreground no-underline transition-colors hover:bg-primary/90">
+        <Link href="/shop" className="inline-flex min-h-10 items-center rounded-full bg-primary px-6 text-[12px] font-bold uppercase tracking-[0.06em] text-primary-foreground no-underline transition-colors hover:bg-primary/90">
           Browse products
         </Link>
       </div>

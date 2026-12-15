@@ -563,13 +563,13 @@ export function BrowseLayout({
                 <SlidersHorizontal size={13} />
                 Filters{activeFilterCount > 0 && ` · ${activeFilterCount}`}
               </button>
-              <div className="flex shrink-0 items-center overflow-hidden rounded-md border border-border bg-background shadow-xs">
+              <div className="flex shrink-0 items-center overflow-hidden rounded-full border border-border bg-background shadow-xs">
                 <button
                   onClick={() => switchView("list")}
                   title="List view"
                   aria-label="List view"
                   aria-pressed={view === "list"}
-                  className={`px-2.5 py-2 lg:px-2 lg:py-1.5 transition-colors ${
+                  className={`pl-3 pr-2.5 py-2 lg:pl-2.5 lg:pr-2 lg:py-1.5 transition-colors ${
                     view === "list"
                       ? "bg-primary text-primary-foreground"
                       : "bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -582,7 +582,7 @@ export function BrowseLayout({
                   title="Grid view"
                   aria-label="Grid view"
                   aria-pressed={view === "grid"}
-                  className={`border-l border-border px-2.5 py-2 transition-colors lg:px-2 lg:py-1.5 ${
+                  className={`border-l border-border pl-2.5 pr-3 py-2 transition-colors lg:pl-2 lg:pr-2.5 lg:py-1.5 ${
                     view === "grid"
                       ? "bg-primary text-primary-foreground"
                       : "bg-background text-muted-foreground hover:bg-accent hover:text-foreground"
@@ -597,7 +597,7 @@ export function BrowseLayout({
                 title="Sort products"
                 value={sort}
                 onChange={(e) => setParam("sort", e.target.value)}
-                className="ml-auto h-9 w-auto min-w-0 max-w-[10.5rem] rounded-md border border-input bg-background px-2 text-[11.5px] text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 sm:ml-0 lg:h-7"
+                className="ml-auto h-9 w-auto min-w-0 max-w-[10.5rem] rounded-full border border-input bg-background px-3 text-[11.5px] text-foreground shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/20 sm:ml-0 lg:h-7"
               >
                 {SORT_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
