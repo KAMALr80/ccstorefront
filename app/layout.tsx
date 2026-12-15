@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Roboto } from "next/font/google";
+import { Geist, Geist_Mono, Plus_Jakarta_Sans, Roboto } from "next/font/google";
 import { Providers } from "./providers";
 import { SITE_URL, getHomepagePayload, getSiteSettings } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import "./theme.css";
+
+// Storefront font, served from this site (no request to Google at runtime).
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  subsets: ["latin"],
+});
 
 const roboto = Roboto({
   variable: "--font-roboto",
@@ -79,6 +88,7 @@ export default async function RootLayout({
       lang="en"
       data-theme={siteTheme}
       className={cn(
+        jakarta.variable,
         roboto.variable,
         geistHeading.variable,
         geistMono.variable,
@@ -86,12 +96,6 @@ export default async function RootLayout({
       )}
     >
       <head>
-        {/* Storefront fonts and icon set (Font Awesome 6). */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font -- fonts for every page, loaded once from the root layout */}
-        <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,700;1,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossOrigin="anonymous" referrerPolicy="no-referrer" />
         <ThemeStyle theme={homepage?.site.theme} />
       </head>
       <body className="cs-body flex min-h-full flex-col antialiased selection:bg-cs-red selection:text-white">

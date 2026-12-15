@@ -48,7 +48,7 @@ html[data-theme="pallet"] {
 
 /* Tailwind v4 and shadcn semantic tokens. */
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", var(--font-roboto), sans-serif;
+  --font-sans: var(--font-jakarta), var(--font-roboto), sans-serif;
 
   --color-cs-navy: var(--cs-navy);
   --color-cs-red: var(--cs-red);
@@ -57,8 +57,8 @@ html[data-theme="pallet"] {
   --color-cs-border: var(--cs-border);
   --color-cs-text: var(--cs-text);
   --color-cs-muted: var(--cs-muted);
-  --font-mono: "Plus Jakarta Sans", var(--font-roboto), sans-serif;
-  --font-serif: "Plus Jakarta Sans", var(--font-roboto), sans-serif;
+  --font-mono: var(--font-jakarta), var(--font-roboto), sans-serif;
+  --font-serif: var(--font-jakarta), var(--font-roboto), sans-serif;
 
   --color-brand-bg:          var(--brand-bg);
   --color-brand-bg-alt:      var(--brand-bg-alt);
@@ -90,7 +90,7 @@ html[data-theme="pallet"] {
   --color-destructive: var(--destructive);
   --color-destructive-foreground: white;
 
-  --font-heading: "Plus Jakarta Sans", var(--font-roboto), sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-roboto), sans-serif;
 
   --color-sidebar-ring: var(--sidebar-ring);
 
@@ -513,7 +513,7 @@ body {
 .cs-body {
   background-color: #ffffff;
   color: var(--cs-text);
-  font-family: "Plus Jakarta Sans", sans-serif;
+  font-family: var(--font-jakarta), sans-serif;
   overflow-x: hidden;
 }
 .container-1920 {
