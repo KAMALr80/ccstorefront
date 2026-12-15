@@ -10,11 +10,12 @@ import { useCategories } from "@/hooks/useCategories";
 import { useWishlistCount } from "@/hooks/useWishlist";
 import { CmsImage, formatPrice, useSiteHref } from "./site";
 import { useStoreState } from "./StoreState";
+import { AccountMenu } from "./AccountMenu";
 
 /** Sticky header: logo, category search, account, wishlist and cart, with the navigation bar under it. */
 export function Header() {
   const { site } = useSiteConfig();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { itemCount, subtotal } = useCart();
   const wishlistCount = useWishlistCount();
   const { data: categories = [] } = useCategories();
@@ -56,10 +57,13 @@ export function Header() {
               )}
             </Link>
 
-            <button type="button" onClick={() => setCartOpen(true)} aria-label={`${site.cart_label ?? ""} (${itemCount})`} className="flex items-center gap-2.5 rounded-full border border-cs-border bg-cs-bg px-3.5 py-2 text-xs font-bold text-cs-navy lg:hidden">
-              <i className="fa-solid fa-bag-shopping text-sm text-cs-red" />
-              <span className="rounded-full bg-cs-red px-1.5 py-0.5 text-[10px] text-white">{itemCount}</span>
-            </button>
+            <div className="flex items-center gap-2.5 lg:hidden">
+              <AccountMenu compact />
+              <button type="button" onClick={() => setCartOpen(true)} aria-label={`${site.cart_label ?? ""} (${itemCount})`} className="flex items-center gap-2.5 rounded-full border border-cs-border bg-cs-bg px-3.5 py-2 text-xs font-bold text-cs-navy">
+                <i className="fa-solid fa-bag-shopping text-sm text-cs-red" />
+                <span className="rounded-full bg-cs-red px-1.5 py-0.5 text-[10px] text-white">{itemCount}</span>
+              </button>
+            </div>
           </div>
 
           {/* Search */}
@@ -88,15 +92,7 @@ export function Header() {
 
           {/* Account, wishlist, cart */}
           <div className="hidden shrink-0 items-center gap-6 lg:flex">
-            <Link href={isAuthenticated ? "/account/profile" : "/login"} className="group flex items-center gap-3 text-left">
-              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-cs-border bg-cs-bg text-cs-navy transition group-hover:bg-cs-navy group-hover:text-white">
-                <i className="fa-regular fa-user text-base" />
-              </div>
-              <div className="leading-tight">
-                <span className="block text-[11px] text-cs-muted">{isAuthenticated ? user?.name : site.login_text}</span>
-                <span className="block text-sm font-bold text-cs-navy">{site.account_text}</span>
-              </div>
-            </Link>
+            <AccountMenu />
 
             <Link href={isAuthenticated ? "/wishlist" : "/login"} aria-label={`Wishlist (${wishlistCount})`} className="relative flex h-11 w-11 items-center justify-center rounded-full border border-cs-border bg-cs-bg text-cs-navy transition hover:bg-cs-navy hover:text-white">
               <i className="fa-regular fa-heart text-base" />
