@@ -454,20 +454,20 @@ export default function CheckoutPage() {
   const TD = "px-3 py-2.5 text-[12.5px] text-foreground border-b border-border align-middle";
 
   return (
-    <div className="min-h-screen bg-cs-bg pb-28 md:pb-20">
+    <div className="bg-cs-bg pb-6 md:pb-20">
       {/* Page header */}
       <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <h1 className="text-[26px] sm:text-[32px] lg:text-[36px] font-extrabold text-cs-navy tracking-tight leading-tight">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+          <h1 className="text-[24px] sm:text-[32px] lg:text-[36px] font-extrabold text-cs-navy tracking-tight leading-tight">
             Checkout
           </h1>
           <div className="max-w-full overflow-x-auto"><StepIndicator step={2} /></div>
         </div>
       </div>
 
-      <div className="mx-auto flex max-w-[1400px] flex-col items-stretch gap-6 px-4 py-6 sm:px-8 lg:flex-row lg:items-start">
+      <div className="mx-auto flex max-w-[1400px] flex-col items-stretch gap-4 px-4 py-4 sm:gap-6 sm:px-8 sm:py-6 lg:flex-row lg:items-start">
         {/* Left — form sections */}
-        <div className="flex-1 min-w-0 space-y-8">
+        <div className="flex-1 min-w-0 space-y-4 sm:space-y-8">
           {/* Billing address */}
           <section className="rounded-[1rem] border border-cs-border bg-white p-4 shadow-xs sm:p-6">
             <AddressSelector
@@ -516,13 +516,13 @@ export default function CheckoutPage() {
 
           {/* Order review */}
           <section className="rounded-[1rem] border border-cs-border bg-white p-4 shadow-xs sm:p-6">
-            <div className="flex items-center justify-between border-b border-border pb-2 mb-3">
+            <div className="flex items-center justify-between gap-3 border-b border-border pb-2 mb-3">
               <span className="text-[16px] font-extrabold tracking-tight text-cs-navy">
                 Order review · {items.length} line{items.length !== 1 ? "s" : ""}
               </span>
               <Link
                 href="/cart"
-                className="inline-flex min-h-6 items-center text-[13px] font-bold text-cs-red hover:text-cs-red-hover transition-colors"
+                className="inline-flex min-h-6 shrink-0 items-center whitespace-nowrap text-[13px] font-bold text-cs-red hover:text-cs-red-hover transition-colors"
               >
                 ← Edit in cart
               </Link>
@@ -621,6 +621,29 @@ export default function CheckoutPage() {
               ← Back to cart
             </Link>
           </div>
+        </div>
+      </div>
+
+      {/* Phones: total and "Place order" stay in reach at the bottom of the screen (same checks as the summary). */}
+      <div aria-hidden="true" className="h-16 sm:hidden" />
+      <div style={{ bottom: "var(--tabbar-height, 0px)" }} className="fixed inset-x-0 z-30 border-t border-cs-border bg-white/95 px-4 py-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md sm:hidden">
+        {(error || stateMissing || !billingAddr || !shippingAddr) && (
+          <p className={`mb-1.5 text-[11px] leading-snug ${error || stateMissing ? "text-destructive" : "text-muted-foreground"}`}>
+            {error || (stateMissing ? tax?.message || STATE_REQUIRED_MESSAGE : "Choose a billing and shipping address to place the order.")}
+          </p>
+        )}
+        <div className="flex items-center justify-between gap-3">
+          <div className="leading-tight">
+            <div className="text-[11px] text-muted-foreground">Total</div>
+            <div className="text-[18px] font-extrabold text-cs-red">${(tax?.available && tax.total != null ? tax.total : subtotal).toFixed(2)}</div>
+          </div>
+          <button
+            onClick={handlePlaceOrder}
+            disabled={submitting || !billingAddr || !shippingAddr || items.length === 0 || stateMissing}
+            className="rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-xs transition-colors hover:bg-cs-red-hover disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {submitting ? "Placing order…" : "Place order →"}
+          </button>
         </div>
       </div>
 

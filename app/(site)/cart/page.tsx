@@ -63,23 +63,27 @@ function QtyStepper({
   onChange,
   max,
   canIncrease = true,
+  large = false,
 }: {
   value: number;
   onChange: (n: number) => void;
   max?: number;
   canIncrease?: boolean;
+  /** Bigger touch targets (phones). */
+  large?: boolean;
 }) {
   const atMax = !canIncrease || (max !== undefined && value >= max);
+  const box = large ? "w-9 h-9" : "w-7 h-7";
   return (
     <div className="inline-flex items-center overflow-hidden rounded-full border border-input bg-background shadow-xs">
       <button
         onClick={() => onChange(Math.max(0, value - 1))}
         aria-label="Decrease quantity"
-        className="w-7 h-7 flex items-center justify-center text-[14px] text-foreground hover:bg-muted transition-colors"
+        className={`${box} flex items-center justify-center text-[14px] text-foreground hover:bg-muted transition-colors`}
       >
         −
       </button>
-      <span className="w-9 text-center text-[12px] text-foreground border-x border-border h-7 flex items-center justify-center">
+      <span className={`${large ? "w-10 h-9 text-[13px] font-semibold" : "w-9 h-7 text-[12px]"} text-center text-foreground border-x border-border flex items-center justify-center`}>
         {value}
       </span>
       <button
@@ -87,7 +91,7 @@ function QtyStepper({
         disabled={atMax}
         aria-label="Increase quantity"
         title={atMax && canIncrease ? "Maximum available quantity" : undefined}
-        className="w-7 h-7 flex items-center justify-center text-[14px] text-foreground hover:bg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+        className={`${box} flex items-center justify-center text-[14px] text-foreground hover:bg-muted transition-colors disabled:cursor-not-allowed disabled:opacity-30`}
       >
         +
       </button>
@@ -169,12 +173,12 @@ export default function CartPage() {
   const TH = "px-2 sm:px-3 py-2 text-[10px] font-medium tracking-[0.08em] uppercase text-muted-foreground border-b border-border text-left bg-muted/60";
 
   return (
-    <div className="min-h-screen bg-cs-bg pb-28 md:pb-20">
+    <div className={`bg-cs-bg md:pb-20 ${isApproved && unavailableCount === 0 && items.length > 0 ? "pb-24 sm:pb-6" : "pb-6"}`}>
       {/* Page header */}
       <div className="mx-auto max-w-[1400px] px-4 pt-6 sm:px-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div className="flex flex-col gap-2 sm:gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h1 className="text-[26px] sm:text-[32px] lg:text-[36px] font-extrabold text-cs-navy tracking-tight leading-tight">
+            <h1 className="text-[24px] sm:text-[32px] lg:text-[36px] font-extrabold text-cs-navy tracking-tight leading-tight">
               {CART_TITLE}
             </h1>
             <div className="mt-2 text-[11px] font-medium text-muted-foreground tracking-[0.06em] uppercase">
@@ -214,9 +218,9 @@ export default function CartPage() {
           </Link>
         </div>
       ) : (
-        <div className="mx-auto flex max-w-[1400px] flex-col items-stretch gap-6 px-4 py-6 sm:px-8 lg:flex-row lg:items-start">
+        <div className="mx-auto flex max-w-[1400px] flex-col items-stretch gap-4 px-4 py-4 sm:gap-6 sm:px-8 sm:py-6 lg:flex-row lg:items-start">
           {/* Left — Cart groups */}
-          <div className="flex-1 min-w-0 space-y-6">
+          <div className="flex-1 min-w-0 space-y-3 sm:space-y-6">
             {groups.map((group) => {
               const groupTotal = group.items.reduce(
                 (sum, i) => sum + i.price * i.quantity,
@@ -234,8 +238,8 @@ export default function CartPage() {
                   className="overflow-hidden rounded-[1rem] border border-cs-border bg-white shadow-xs"
                 >
                   {/* Group header */}
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 border-b border-border">
-                    <div className="w-12 h-12 relative overflow-hidden shrink-0 rounded-[0.75rem] border border-cs-border bg-white">
+                  <div className="flex items-center gap-3 border-b border-border px-3 py-3 sm:flex-wrap sm:gap-y-2 sm:px-4">
+                    <div className="w-14 h-14 sm:w-12 sm:h-12 relative overflow-hidden shrink-0 rounded-[0.75rem] border border-cs-border bg-white">
                       {firstItem.image ? (
                         <ProductImage
                           src={firstItem.image}
@@ -248,10 +252,10 @@ export default function CartPage() {
                         <NoImage compact />
                       )}
                     </div>
-                    <div className="flex-1 min-w-[140px]">
+                    <div className="min-w-0 flex-1 sm:min-w-[140px]">
                       <Link
                         href={`/product/${productId}`}
-                        className="font-bold text-[14px] text-cs-text hover:text-cs-red transition-colors block truncate py-1 lg:py-0"
+                        className="line-clamp-2 font-bold text-[13.5px] leading-snug text-cs-text hover:text-cs-red transition-colors sm:line-clamp-none sm:block sm:truncate sm:text-[14px] sm:py-1 lg:py-0"
                       >
                         {productName}
                       </Link>
@@ -261,12 +265,12 @@ export default function CartPage() {
                         <span className="font-bold text-cs-red">${groupTotal.toFixed(2)}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex shrink-0 items-center gap-3">
                       {isGrouped && (
                         <Link
                           href={`/product/${productId}`}
                           title="Add another variant of this product"
-                          className="inline-flex min-h-10 lg:min-h-0 items-center text-[10px] font-medium tracking-[0.06em] uppercase text-primary hover:text-primary/80 transition-colors"
+                          className="hidden sm:inline-flex min-h-10 lg:min-h-0 items-center text-[10px] font-medium tracking-[0.06em] uppercase text-primary hover:text-primary/80 transition-colors"
                         >
                           + Add variant
                         </Link>
@@ -275,15 +279,54 @@ export default function CartPage() {
                         type="button"
                         onClick={() => void removeLines(group.items, productName ?? "Product")}
                         title={isGrouped ? "Remove every variant of this product" : "Remove this product"}
-                        className="inline-flex min-h-10 lg:min-h-0 items-center text-[10px] font-medium tracking-[0.06em] uppercase text-muted-foreground hover:text-destructive transition-colors"
+                        aria-label={isGrouped ? `Remove every variant of ${productName}` : `Remove ${productName}`}
+                        className="inline-flex min-h-10 lg:min-h-0 items-center text-[10px] font-medium tracking-[0.06em] uppercase text-muted-foreground hover:text-destructive transition-colors max-sm:h-9 max-sm:w-9 max-sm:min-h-0 max-sm:justify-center max-sm:rounded-full max-sm:bg-cs-bg"
                       >
-                        {isGrouped ? "Remove group" : "Remove"}
+                        <i className="fa-regular fa-trash-can text-[13px] sm:hidden" aria-hidden="true" />
+                        <span className="hidden sm:inline">{isGrouped ? "Remove group" : "Remove"}</span>
                       </button>
                     </div>
                   </div>
 
+                  {/* Phones: one row per line (variant name for grouped products), quantity and line total. */}
+                  <ul className="divide-y divide-border sm:hidden">
+                    {group.items.map((item) => (
+                      <li key={item.product_id} className="px-3 py-3">
+                        {isGrouped && (
+                          <div className="mb-2 flex items-start justify-between gap-2">
+                            <span className={`text-[12.5px] leading-snug ${item.in_stock === false ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.name}</span>
+                            <button
+                              type="button"
+                              onClick={() => void removeLines([item], item.name)}
+                              aria-label={`Remove ${item.name}`}
+                              className="-mr-1 -mt-1 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                            >
+                              <X size={14} />
+                            </button>
+                          </div>
+                        )}
+                        {item.in_stock === false && (
+                          <span className="mb-2 inline-block rounded-full bg-cs-red px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.06em] text-destructive-foreground">Out of stock</span>
+                        )}
+                        <div className="flex items-center justify-between gap-3">
+                          <QtyStepper
+                            large
+                            value={item.quantity}
+                            max={item.max_quantity}
+                            canIncrease={item.in_stock !== false}
+                            onChange={(n) => (n <= 0 ? void removeLines([item], item.name) : void changeQty(item, n))}
+                          />
+                          <div className="text-right leading-tight">
+                            <div className="text-[15px] font-extrabold text-cs-navy">${(item.price * item.quantity).toFixed(2)}</div>
+                            <div className="text-[11px] text-muted-foreground">{item.quantity} × ${item.price.toFixed(2)}</div>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+
                   {/* Variant rows */}
-                  <div className="overflow-x-auto">
+                  <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full sm:min-w-[560px] md:min-w-[640px]">
                     <thead>
                       <tr>
@@ -343,6 +386,21 @@ export default function CartPage() {
               );
             })}
           </div>
+
+          {/* Phones: total and checkout stay in reach at the bottom of the screen. */}
+          {isApproved && unavailableCount === 0 && (
+            <>
+              <div style={{ bottom: "var(--tabbar-height, 0px)" }} className="fixed inset-x-0 z-30 flex items-center justify-between gap-3 border-t border-cs-border bg-white/95 px-4 py-2.5 shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur-md sm:hidden">
+                <div className="leading-tight">
+                  <div className="text-[11px] text-muted-foreground">Total · {totalUnits} unit{totalUnits !== 1 ? "s" : ""}</div>
+                  <div className="text-[18px] font-extrabold text-cs-red">${(tax?.available && !tax.state_required && tax.total != null ? tax.total : subtotal).toFixed(2)}</div>
+                </div>
+                <Link href="/checkout" className="rounded-full bg-primary px-6 py-3 text-[14px] font-bold text-white shadow-xs hover:bg-cs-red-hover">
+                  Checkout →
+                </Link>
+              </div>
+            </>
+          )}
 
           {/* Right — Order summary */}
           <div className="w-full shrink-0 rounded-[1rem] border border-cs-border bg-white shadow-xs lg:w-[300px]">
