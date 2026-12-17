@@ -350,6 +350,15 @@ export default function CheckoutPage() {
 
   const [billingAddr, setBillingAddr] = useState<Address | null>(null);
   const [shippingAddr, setShippingAddr] = useState<Address | null>(null);
+  // Once the addresses arrive, start with the default one (else the first) for billing and shipping, so a buyer
+  // with a saved address can order straight away instead of facing a disabled "Place order" until they click it.
+  const [autoPicked, setAutoPicked] = useState(false);
+  const preferred = addresses.find((addr) => addr.is_default) ?? addresses[0] ?? null;
+  if (!autoPicked && preferred) {
+    setAutoPicked(true);
+    setBillingAddr(preferred);
+    setShippingAddr(preferred);
+  }
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -1,8 +1,10 @@
 "use client";
 
 import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 import { Loader2, CheckCircle } from "lucide-react";
 import api from "@/lib/axios";
 import { Logo } from "@/components/layout/Logo";
@@ -11,6 +13,12 @@ import { PasswordInput } from "@/components/shared/PasswordInput";
 import { PASSWORD_HINT, PASSWORD_MIN_LENGTH, PASSWORD_TOO_SHORT } from "@/lib/password";
 
 export default function RegisterPage() {
+  const router = useRouter();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  // A signed-in buyer has nothing to register: send them to the store.
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) router.replace("/");
+  }, [authLoading, isAuthenticated, router]);
   const [form, setForm] = useState({
     name: "",
     email: "",

@@ -1,7 +1,7 @@
 "use client";
 
 import { AuthBrandPanel } from "@/components/auth/AuthBrandPanel";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -36,7 +36,7 @@ function safeReturnPath(requested: string | null): string {
 }
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, isAuthenticated, isLoading: authLoading } = useAuth();
   const router = useRouter();
 
   const [email, setEmail] = useState("");
@@ -45,6 +45,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
   const hydrated = useHydrated();
+
+  // Already signed in (a bookmark, an old tab, the Back button): go on to where the visitor was headed.
+  useEffect(() => {
+    if (!authLoading && isAuthenticated && !loading) {
+      router.replace(safeReturnPath(new URLSearchParams(window.location.search).get("returnTo")));
+    }
+  }, [authLoading, isAuthenticated, loading, router]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
