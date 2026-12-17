@@ -178,7 +178,7 @@ export function ProductTable({
 
           {/* Stock */}
           <td className={`${TD} w-28 hidden sm:table-cell`}>
-            <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} />
+            <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} stockStatus={p.stock_status} showUnit={false} />
           </td>
 
           {/* Qty stepper */}

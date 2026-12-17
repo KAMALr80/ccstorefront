@@ -2,6 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/axios";
 import type { ImageVariants } from "@/lib/imageVariants";
 
+/** Sent with every product; exact `stock_quantity` only reaches buyers who can see prices. */
+export type StockStatus = "in_stock" | "low_stock" | "out_of_stock";
+
 export interface Product {
   id: number;
   name: string;
@@ -22,6 +25,7 @@ export interface Product {
   badge?: string | null;
   in_stock: boolean;
   stock_quantity: number | null;
+  stock_status?: StockStatus | null;
   prices_visible: boolean;
   image: string | null;
   image_variants?: ImageVariants | null;

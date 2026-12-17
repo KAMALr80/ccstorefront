@@ -104,7 +104,7 @@ function CompareTable() {
           </thead>
           <tbody>
             {row("Price", (p) => <span className="font-semibold">{price(p)}</span>)}
-            {row("Availability", (p) => <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} />)}
+            {row("Availability", (p) => <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} stockStatus={p.stock_status} />)}
             {row("Brand", (p) => p.brand?.name ?? "—")}
             {row("Category", (p) => p.category?.name ?? "—")}
             {row("SKU", (p) => <span className="font-mono text-[11.5px]">{p.sku || "—"}</span>)}

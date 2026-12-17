@@ -11,6 +11,8 @@ const apiOrigin = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").r
 const apiImagePatterns = [new URL(`${apiOrigin}/storage/**`), new URL(`${apiOrigin}/api/media/**`)];
 
 const nextConfig: NextConfig = {
+  // No "X-Powered-By: Next.js" header: it only tells scanners what the site runs on.
+  poweredByHeader: false,
   turbopack: {
     resolveAlias: {
       "pdfjs-dist": "pdfjs-dist/legacy/build/pdf.mjs",

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { ShoppingCart } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
 /**
@@ -47,9 +48,12 @@ const BUTTON = "inline-flex min-h-10 items-center justify-center whitespace-nowr
  */
 export function CartBar({ onAddToCart, cta = "ADD TO CART", selectedCount }: CartBarProps) {
   const { itemCount, subtotal } = useCart();
+  const { isAuthenticated } = useAuth();
   const reserveHeight = useReservedHeight();
 
-  if (itemCount === 0 && selectedCount === undefined) return null;
+  // Only for signed-in buyers with something in the cart or picked on the page; a visitor cannot order, and an
+  // empty "CART 0 · $0.00" bar only takes room.
+  if (!isAuthenticated || (itemCount === 0 && !selectedCount)) return null;
 
   const selected = selectedCount !== undefined && selectedCount > 0 ? selectedCount : 0;
 

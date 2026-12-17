@@ -344,7 +344,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
                 <p className="text-[13px] font-medium leading-snug text-foreground">{child.name}</p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12px]">
                   <span className="font-semibold text-foreground">{variantPrice(child)}</span>
-                  <StockDot inStock={child.in_stock} stockQuantity={child.stock_quantity} />
+                  <StockDot inStock={child.in_stock} stockQuantity={child.stock_quantity} stockStatus={child.stock_status} />
                 </div>
                 {qty > 0 && price > 0 && <p className="mt-0.5 text-[11px] text-muted-foreground">Line total ${(qty * price).toFixed(2)}</p>}
               </div>
@@ -387,7 +387,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
                     {variantPrice(child)}
                   </td>
                   <td className={`${TD} text-right`}>
-                    <StockDot inStock={child.in_stock} stockQuantity={child.stock_quantity} />
+                    <StockDot inStock={child.in_stock} stockQuantity={child.stock_quantity} stockStatus={child.stock_status} showUnit={false} />
                   </td>
                   <td className={`${TD} text-right`}>
                     <BuyGate fallback={<span className="text-muted-foreground">—</span>} placeholderClassName="ml-auto h-8 w-24">
@@ -569,7 +569,7 @@ export function ProductDetail({ id, initialProduct }: { id: string; initialProdu
 
           {/* Stock */}
           <div className="mt-3">
-            <StockDot inStock={product.in_stock} stockQuantity={product.stock_quantity} />
+            <StockDot inStock={product.in_stock} stockQuantity={product.stock_quantity} stockStatus={product.stock_status} />
           </div>
 
           {/* Description */}

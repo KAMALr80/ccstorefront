@@ -1,8 +1,10 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- small cart thumbnails straight from the catalogue */
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/components/shared/Toast";
 import { formatPrice, useLabel } from "./site";
@@ -15,6 +17,9 @@ export function CartDrawer() {
   const label = useLabel();
   const toast = useToast();
   const router = useRouter();
+  const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
+  const loginHref = `/login?returnTo=${encodeURIComponent(pathname || "/")}`;
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -44,6 +49,27 @@ export function CartDrawer() {
           </button>
         </div>
 
+        {!isAuthenticated ? (
+          // A visitor has no cart: say how to get one instead of an empty cart and a dead checkout button.
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-cs-bg text-2xl text-cs-navy">
+              <i className="fa-solid fa-lock" />
+            </span>
+            <div>
+              <p className="text-base font-extrabold text-cs-navy">{label("cart_guest_title", "Sign in to start an order")}</p>
+              <p className="mt-1 text-sm text-cs-muted">{label("cart_guest_text", "Prices and ordering are for approved business accounts.")}</p>
+            </div>
+            <div className="flex w-full flex-col gap-2.5">
+              <Link href={loginHref} onClick={() => setCartOpen(false)} className="w-full rounded-full bg-cs-red py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-cs-red-hover">
+                {label("sign_in", "Sign In")}
+              </Link>
+              <Link href="/register" onClick={() => setCartOpen(false)} className="w-full rounded-full border border-cs-border bg-white py-3.5 text-sm font-bold text-cs-navy transition hover:border-cs-navy">
+                {label("register", "Register")}
+              </Link>
+            </div>
+          </div>
+        ) : (
+        <>
         <div className="flex-1 space-y-4 divide-y divide-cs-border overflow-y-auto p-6">
           {items.length === 0 && <p className="text-center text-sm font-semibold text-cs-muted">{label("cart_empty")}</p>}
           {items.map((item) => (
@@ -83,6 +109,8 @@ export function CartDrawer() {
             {label("cart_checkout", "Proceed to Checkout")}
           </button>
         </div>
+        </>
+        )}
       </aside>
     </>
   );

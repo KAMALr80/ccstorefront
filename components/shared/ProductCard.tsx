@@ -11,7 +11,7 @@ import { type Product } from "@/hooks/useProducts";
 export type ProductCardData = Pick<
   Product,
   "id" | "name" | "sku" | "brand" | "current_price" |
-  "sale_price" | "regular_price" | "on_sale" | "in_stock" | "stock_quantity" |
+  "sale_price" | "regular_price" | "on_sale" | "in_stock" | "stock_quantity" | "stock_status" |
   "prices_visible" | "image" | "image_variants"
 >;
 
@@ -75,7 +75,7 @@ export function ProductCard({ product, onWishlistToggle, wishlisted = false }: P
             )}
           </PriceGate>
 
-          <StockDot inStock={product.in_stock} stockQuantity={product.stock_quantity} />
+          <StockDot inStock={product.in_stock} stockQuantity={product.stock_quantity} stockStatus={product.stock_status} />
         </div>
       </div>
 

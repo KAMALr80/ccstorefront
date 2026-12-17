@@ -8,7 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { useSiteConfig } from "@/context/SiteConfigContext";
 import { useCategories } from "@/hooks/useCategories";
 import { useWishlistCount } from "@/hooks/useWishlist";
-import { CmsImage, formatPrice, useSiteHref } from "./site";
+import { CmsImage, formatPrice, useLabel, useSiteHref } from "./site";
 import { useStoreState } from "./StoreState";
 import { AccountMenu } from "./AccountMenu";
 import { LiveSearch } from "./LiveSearch";
@@ -21,6 +21,7 @@ export function Header() {
   const { site } = useSiteConfig();
   const { isAuthenticated } = useAuth();
   const { itemCount, subtotal } = useCart();
+  const label = useLabel();
   const wishlistCount = useWishlistCount();
   const { setCartOpen, menuOpen, setMenuOpen } = useStoreState();
 
@@ -91,7 +92,7 @@ export function Header() {
               </div>
               <div className="leading-tight">
                 <span className="block text-[11px] text-cs-muted">{site.cart_label}</span>
-                <span className="block text-sm font-extrabold text-cs-navy">{formatPrice(subtotal)}</span>
+                <span className="block text-sm font-extrabold text-cs-navy">{isAuthenticated ? formatPrice(subtotal) : label("cart_guest_hint", "Sign in to order")}</span>
               </div>
             </button>
           </div>

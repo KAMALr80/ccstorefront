@@ -153,7 +153,7 @@ export function ProductGrid({
 
               <div className="mt-auto pt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                 {renderPrice(p)}
-                <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} />
+                <StockDot inStock={p.in_stock} stockQuantity={p.stock_quantity} stockStatus={p.stock_status} />
               </div>
 
               <div className="pt-1">

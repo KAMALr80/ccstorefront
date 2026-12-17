@@ -36,9 +36,10 @@ export function TopBar() {
             <Link key={`${link.label}-${index}`} href={href(link.url)} className="hidden transition hover:text-cs-navy lg:inline">{link.label}</Link>
           ))}
           {infoLinks.length > 0 && <span className="hidden text-[#cbd5e1] lg:inline">|</span>}
+          {/* Plain information: the store sells in one language and currency, so these are not menus. */}
           <div className="flex items-center gap-3 font-semibold text-cs-navy">
-            {site.language_label && <span className="cursor-pointer hover:text-cs-red">{site.language_label} <i className="fa-solid fa-chevron-down ml-0.5 text-[9px]" /></span>}
-            {site.currency_label && <span className="cursor-pointer hover:text-cs-red">{site.currency_label} <i className="fa-solid fa-chevron-down ml-0.5 text-[9px]" /></span>}
+            {site.language_label && <span>{site.language_label}</span>}
+            {site.currency_label && <span>{site.currency_label}</span>}
           </div>
         </div>
       </div>
