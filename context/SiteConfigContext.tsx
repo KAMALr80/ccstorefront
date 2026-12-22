@@ -58,6 +58,22 @@ export interface SiteSettings {
   payment_labels?: string[];
   /** Small interface texts (cart drawer, product cards, footer labels). */
   labels?: Record<string, string | null | undefined>;
+  /** Content pages edited in Admin → Homepage → Pages (plain text, see lib/pageText.ts). */
+  pages?: Partial<Record<StorePageKey, StorePage>>;
+  /** Intro paragraph of the Contact page. */
+  contact_intro?: string | null;
+  /** Banner above the Sale page products. */
+  sale_banner_enabled?: boolean;
+  sale_banner_title?: string | null;
+  sale_banner_text?: string | null;
+}
+
+export type StorePageKey = "about" | "privacy" | "terms" | "blog";
+export interface StorePage {
+  title?: string | null;
+  /** YYYY-MM-DD, shown as "Last updated". */
+  updated_on?: string | null;
+  body?: string | null;
 }
 
 export interface HomepageItem {

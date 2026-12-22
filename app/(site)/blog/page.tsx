@@ -1,14 +1,7 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { StaticContentPage } from "@/components/shared/StaticContentPage";
+import { StoreContentPage, storePageMetadata } from "@/lib/storePage";
 
-export const metadata: Metadata = { title: "Blog", description: "News, product insights and updates from our wholesale team.", alternates: { canonical: "/blog" } };
+export const generateMetadata = () => storePageMetadata("blog", "/blog", "Blog");
 
 export default function BlogPage() {
-  return (
-    <StaticContentPage eyebrow="Updates" title="News and product insights">
-      <p>New articles are being prepared. In the meantime, browse our current wholesale selection.</p>
-      <p><Link href="/shop">Browse all products</Link></p>
-    </StaticContentPage>
-  );
+  return <StoreContentPage pageKey="blog" eyebrow="Updates" fallbackTitle="Blog" />;
 }

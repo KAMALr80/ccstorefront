@@ -29,7 +29,7 @@ export default async function ContactPage() {
 
   return (
     <StaticContentPage eyebrow="Contact us" title={`Contact ${site.site_name ?? "us"}`}>
-      <p>Questions about products, availability, your account or an order? Reach our wholesale team through any of the options below.</p>
+      {site.contact_intro && <p className="whitespace-pre-line">{site.contact_intro}</p>}
 
       <div className="grid gap-4 sm:grid-cols-2">
         {phone && (

@@ -24,7 +24,7 @@ export function HomeProductCard({ product }: { product: Product }) {
   const canShowPrice = isAuthenticated && isApproved && product.prices_visible && price !== null;
   const canAdd = canShowPrice && price !== null && price > 0 && product.type === "simple" && product.in_stock;
   const href = `/product/${product.id}`;
-  // Grouped products have variants to choose from on the product page (WooCommerce's "Select options").
+  // Grouped products have variants to choose from on the product page.
   const viewLabel = product.type === "grouped" ? "Select Options" : product.in_stock ? "View product" : "Out of stock – view product";
 
   async function addToCart() {
