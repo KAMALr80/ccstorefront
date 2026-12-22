@@ -6,8 +6,7 @@ import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent 
 import { useSiteConfig } from "@/context/SiteConfigContext";
 import { useCategories } from "@/hooks/useCategories";
 import { useProducts } from "@/hooks/useProducts";
-import { imageVariant } from "@/lib/imageVariants";
-import { CmsImage, formatPrice, useLabel } from "./site";
+import { ProductPhoto, formatPrice, useLabel } from "./site";
 import { useStoreState } from "./StoreState";
 
 const MIN_CHARS = 2;
@@ -184,7 +183,6 @@ export function LiveSearch({ withCategory = false, inputId }: { withCategory?: b
             <>
               <ul id={listId} role="listbox" aria-label={site.search_button_text || "Search"} className={`max-h-[min(60vh,26rem)] overflow-y-auto p-2 ${waiting ? "opacity-60" : ""}`}>
                 {results.map((product, index) => {
-                  const image = imageVariant(product.image, product.image_variants, 128);
                   const category = product.sub_category?.name ?? product.category?.name ?? "";
                   return (
                     <li key={product.id} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
@@ -195,7 +193,7 @@ export function LiveSearch({ withCategory = false, inputId }: { withCategory?: b
                         className={`flex items-center gap-3 rounded-[0.75rem] p-2 transition ${index === active ? "bg-cs-bg" : "hover:bg-cs-bg"}`}
                       >
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[0.6rem] border border-cs-border bg-white p-1">
-                          {image && <CmsImage src={image} alt="" width={128} height={128} sizes="44px" loading="eager" className="h-full w-full object-contain" />}
+                          <ProductPhoto src={product.image} variants={product.image_variants} alt="" width={128} height={128} sizes="44px" loading="eager" className="h-full w-full object-contain" />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-1 text-[13px] font-bold text-cs-navy">{product.name}</span>

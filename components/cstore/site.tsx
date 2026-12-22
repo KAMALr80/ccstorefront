@@ -5,6 +5,7 @@ import { getImageProps } from "next/image";
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 import { useSiteConfig } from "@/context/SiteConfigContext";
+import { imageVariant, variantSrcSet, type ImageVariants } from "@/lib/imageVariants";
 
 /**
  * Interface text from the admin (site settings → labels). `{name}`-style placeholders are filled from `values`.
@@ -59,4 +60,34 @@ export function CmsImage({ src, alt, width, height, sizes, className, loading = 
   const { style, ...rest } = props;
   void style;
   return <img {...rest} alt={alt} className={className} />;
+}
+
+interface ProductPhotoProps extends Omit<CmsImageProps, "src"> {
+  src: string | null | undefined;
+  variants?: ImageVariants | null;
+}
+
+/**
+ * Product photo in normal flow. With the API's WebP variants the browser picks the right size straight from
+ * the backend (static files, no second resize hop); without them it falls back to the Next image optimizer.
+ */
+export function ProductPhoto({ src, variants, alt, width, height, sizes, className, loading = "lazy", fetchPriority }: ProductPhotoProps) {
+  const srcSet = variantSrcSet(variants);
+  if (srcSet) {
+    return (
+      <img
+        src={imageVariant(src, variants, 512) ?? undefined}
+        srcSet={srcSet}
+        sizes={sizes}
+        alt={alt}
+        width={width ?? undefined}
+        height={height ?? undefined}
+        loading={loading}
+        decoding="async"
+        fetchPriority={fetchPriority}
+        className={className}
+      />
+    );
+  }
+  return src ? <CmsImage src={src} alt={alt} width={width} height={height} sizes={sizes} className={className} loading={loading} fetchPriority={fetchPriority} /> : null;
 }

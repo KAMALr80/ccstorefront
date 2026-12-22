@@ -8,8 +8,7 @@ import { useToast } from "@/components/shared/Toast";
 import { PriceGate } from "@/components/shared/PriceGate";
 import { BuyGate, LoginToBuy } from "@/components/shared/BuyGate";
 import type { Product } from "@/hooks/useProducts";
-import { imageVariant } from "@/lib/imageVariants";
-import { CmsImage, formatPrice, useLabel } from "../site";
+import { ProductPhoto, formatPrice, useLabel } from "../site";
 
 /**
  * Product card: badge, square photo, category, name, price (old price struck through when on sale) and "Add".
@@ -22,7 +21,6 @@ export function ProductCard({ product }: { product: Product }) {
   const toast = useToast();
   const label = useLabel();
   const [adding, setAdding] = useState(false);
-  const image = imageVariant(product.image, product.image_variants, 512);
   const categoryLabel = product.sub_category?.name ?? product.category?.name ?? "";
   const price = product.current_price ?? 0;
   const oldPrice = product.on_sale ? product.regular_price : null;
@@ -56,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
 
         <Link href={href} className="product-img-box mb-3 flex aspect-square w-full items-center justify-center overflow-hidden rounded-[0.75rem] bg-white p-2 sm:mb-4 sm:p-4">
-          {image && <CmsImage src={image} alt={product.name} width={800} height={800} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" className="product-img-zoom h-full w-full object-contain" />}
+          <ProductPhoto src={product.image} variants={product.image_variants} alt={product.name} width={800} height={800} sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw" className="product-img-zoom h-full w-full object-contain" />
         </Link>
 
         <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-cs-muted sm:text-[11px]">{categoryLabel}</span>
