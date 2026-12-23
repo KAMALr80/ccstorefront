@@ -33,7 +33,7 @@ export interface ServerCartLine {
 }
 
 export interface ServerCartResponse {
-  data: { items: ServerCartLine[]; item_count: number; subtotal: number | null; prices_visible: boolean };
+  data: { items: ServerCartLine[]; item_count: number; subtotal: number | null; prices_visible: boolean; allow_out_of_stock?: boolean };
   notices?: string[];
   message?: string;
 }

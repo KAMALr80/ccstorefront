@@ -15,7 +15,7 @@ import { ProductPhoto, formatPrice, useLabel } from "../site";
  * Signed-out visitors get "Login to see prices" (unless guest prices are on) and "Login to Buy" instead of "Add".
  */
 export function ProductCard({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { addItem, allowOutOfStock } = useCart();
   const { isAuthenticated, isLoading } = useAuth();
   const signedOut = !isLoading && !isAuthenticated;
   const toast = useToast();
@@ -77,7 +77,7 @@ export function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               onClick={add}
-              disabled={adding || !product.in_stock}
+              disabled={adding || (!product.in_stock && !allowOutOfStock)}
               className="flex items-center gap-1.5 rounded-full border border-cs-border bg-cs-bg px-3 py-2 text-xs font-bold sm:px-3.5 text-cs-navy transition hover:border-cs-red hover:bg-cs-red hover:text-white disabled:opacity-60"
             >
               <i className="fa-solid fa-plus text-[10px]" />

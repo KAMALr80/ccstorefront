@@ -20,6 +20,14 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
   cancelled: "bg-destructive/10 text-destructive",
 };
 
+/** "December 31, 2026" for a date (YYYY-MM-DD, read as that calendar day) or a timestamp. */
+function formatOrderDate(value: string): string {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = new Date(day ? `${value}T00:00:00Z` : value);
+  if (Number.isNaN(date.getTime())) return value;
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", ...(day ? { timeZone: "UTC" } : {}) });
+}
+
 function StatusBadge({ status }: { status: OrderStatus }) {
   return (
     <span
@@ -247,6 +255,25 @@ function OrderDetail({ id }: { id: string }) {
               <span className="text-foreground font-semibold">Total</span>
               <span className="text-foreground font-semibold">${order.total.toFixed(2)}</span>
             </div>
+            {/* Payments are recorded in the ERP: shown only when this is the ERP's copy of the order. */}
+            {order.amount_paid != null && (
+              <div className="flex justify-between text-[12.5px]">
+                <span className="text-muted-foreground">Paid</span>
+                <span className="text-foreground">${order.amount_paid.toFixed(2)}</span>
+              </div>
+            )}
+            {order.amount_due != null && order.amount_due > 0 && (
+              <div className="flex justify-between text-[12.5px]">
+                <span className="text-muted-foreground">Amount due{order.due_date ? ` by ${formatOrderDate(order.due_date)}` : ""}</span>
+                <span className="font-semibold text-foreground">${order.amount_due.toFixed(2)}</span>
+              </div>
+            )}
+            {order.erp_invoice_no && order.erp_invoice_no !== order.invoice_no && (
+              <div className="flex justify-between text-[12.5px]">
+                <span className="text-muted-foreground">Invoice</span>
+                <span className="text-foreground">{order.erp_invoice_no}</span>
+              </div>
+            )}
           </div>
         </div>
 

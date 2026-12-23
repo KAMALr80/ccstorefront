@@ -42,7 +42,7 @@ function ProfileForm({ user }: { user: User }) {
     try {
       const res = await api.patch<{ user: { name: string; email: string; phone?: string; address?: string } }>(
         `/users/${user.id}`,
-        { name, email, phone: phone || undefined, address: address || undefined }
+        { name, email: email.trim() || undefined, phone: phone || undefined, address: address || undefined }
       );
       updateUser({ name: res.data.user.name, email: res.data.user.email, phone: res.data.user.phone, address: res.data.user.address });
       setSuccess(true);
@@ -83,7 +83,9 @@ function ProfileForm({ user }: { user: User }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={INPUT}
-              required
+              // An ERP customer who signs in with their customer code may have no email; then it stays optional.
+              required={Boolean(user.email)}
+              placeholder={user.email ? undefined : "Optional"}
             />
           </div>
 

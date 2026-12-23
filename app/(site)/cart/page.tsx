@@ -104,7 +104,7 @@ function QtyStepper({
 export default function CartPage() {
   const { isLoading } = useRequireAuth();
   const { isApproved } = useAuth();
-  const { items, itemCount, subtotal, updateQty, removeItem, isLoaded, notices, dismissNotices } = useCart();
+  const { items, itemCount, subtotal, updateQty, removeItem, isLoaded, notices, dismissNotices, allowOutOfStock } = useCart();
   const toast = useToast();
 
   /** Removes lines and confirms it; a failure is reported by the server message (also kept in the cart notices). */
@@ -130,7 +130,8 @@ export default function CartPage() {
   }
   // State tax for the current lines; re-quoted after every quantity change.
   const { data: tax, isFetching: taxLoading } = useCartTax(items);
-  const unavailableCount = items.filter((i) => i.in_stock === false).length;
+  // Out-of-stock lines block checkout unless the server takes them as a backorder.
+  const unavailableCount = allowOutOfStock ? 0 : items.filter((i) => i.in_stock === false).length;
 
   // Only the first load shows a loader; later background syncs update the cart in place (no flicker).
   if (isLoading || !isLoaded) {
@@ -294,7 +295,7 @@ export default function CartPage() {
                       <li key={item.product_id} className="px-3 py-3">
                         {isGrouped && (
                           <div className="mb-2 flex items-start justify-between gap-2">
-                            <span className={`text-[12.5px] leading-snug ${item.in_stock === false ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.name}</span>
+                            <span className={`text-[12.5px] leading-snug ${item.in_stock === false && !allowOutOfStock ? "text-muted-foreground line-through" : "text-foreground"}`}>{item.name}</span>
                             <button
                               type="button"
                               onClick={() => void removeLines([item], item.name)}
@@ -306,7 +307,7 @@ export default function CartPage() {
                           </div>
                         )}
                         {item.in_stock === false && (
-                          <span className="mb-2 inline-block rounded-full bg-cs-red px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.06em] text-destructive-foreground">Out of stock</span>
+                          <span className={`mb-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.06em] ${allowOutOfStock ? "bg-amber-100 text-amber-900" : "bg-cs-red text-destructive-foreground"}`}>{allowOutOfStock ? "Backorder" : "Out of stock"}</span>
                         )}
                         <div className="flex items-center justify-between gap-3">
                           <QtyStepper
@@ -345,10 +346,10 @@ export default function CartPage() {
                             {item.sku}
                           </td>
                           <td className={TD}>
-                            <span className={item.in_stock === false ? "text-muted-foreground line-through" : "text-foreground"}>{item.name}</span>
+                            <span className={item.in_stock === false && !allowOutOfStock ? "text-muted-foreground line-through" : "text-foreground"}>{item.name}</span>
                             {item.in_stock === false && (
-                              <span className="ml-2 inline-block rounded-full bg-cs-red px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.06em] text-destructive-foreground">
-                                Out of stock
+                              <span className={`ml-2 inline-block rounded-full px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.06em] ${allowOutOfStock ? "bg-amber-100 text-amber-900" : "bg-cs-red text-destructive-foreground"}`}>
+                                {allowOutOfStock ? "Backorder" : "Out of stock"}
                               </span>
                             )}
                           </td>

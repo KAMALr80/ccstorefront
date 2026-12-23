@@ -187,7 +187,9 @@ function SimpleAddToCart({ product }: { product: Product }) {
   // Starts at 1 so "Add to cart" works on the first click (it used to start at 0 and do nothing).
   const [qty, setQty] = useState(1);
   const [adding, setAdding] = useState(false);
-  const { addItem } = useCart();
+  const { addItem, allowOutOfStock } = useCart();
+  // Out of stock can still be ordered when the server takes backorders.
+  const orderable = product.in_stock || allowOutOfStock;
   const toast = useToast();
 
   const price = unitPrice(product);
@@ -217,16 +219,16 @@ function SimpleAddToCart({ product }: { product: Product }) {
     <div className="mt-4">
       <BuyGate placeholderClassName="h-10 w-full">
       <div className="flex items-center gap-3">
-        <QtyStepper value={qty} onChange={(n) => setQty(Math.min(max, Math.max(1, n)))} min={1} max={max} disabled={!product.in_stock} />
+        <QtyStepper value={qty} onChange={(n) => setQty(Math.min(max, Math.max(1, n)))} min={1} max={max} disabled={!orderable} />
         <button
           type="button"
           onClick={() => void handleAdd()}
-          disabled={qty < 1 || !product.in_stock || adding}
+          disabled={qty < 1 || !orderable || adding}
           aria-busy={adding || undefined}
-          title={product.in_stock ? "Add to Cart" : "This product is out of stock"}
+          title={product.in_stock ? "Add to Cart" : orderable ? "Out of stock: ordered as a backorder" : "This product is out of stock"}
           className="min-h-11 flex-1 rounded-full bg-primary px-6 py-2.5 text-[13px] font-bold sm:min-h-0 sm:py-2 tracking-[0.04em] uppercase text-primary-foreground shadow-xs hover:bg-primary/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {!product.in_stock ? "Out of stock" : adding ? "Adding…" : "Add to cart"}
+          {!orderable ? "Out of stock" : adding ? "Adding…" : product.in_stock ? "Add to cart" : "Add to cart (backorder)"}
         </button>
       </div>
       {/* Subtotal for the chosen quantity; only when this buyer can see prices. */}
@@ -247,7 +249,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
   const children = product.children ?? [];
   const [qtys, setQtys] = useState<Record<number, number>>({});
   const [adding, setAdding] = useState(false);
-  const { addItem } = useCart();
+  const { addItem, allowOutOfStock } = useCart();
   const toast = useToast();
 
   const setQty = (id: number, qty: number) =>
@@ -350,7 +352,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
               </div>
               <div className="shrink-0">
                 <BuyGate fallback={null} placeholderClassName="h-8 w-24">
-                  <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                  <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock && !allowOutOfStock} />
                 </BuyGate>
               </div>
             </li>
@@ -391,7 +393,7 @@ function GroupedVariantTable({ product }: { product: Product }) {
                   </td>
                   <td className={`${TD} text-right`}>
                     <BuyGate fallback={<span className="text-muted-foreground">—</span>} placeholderClassName="ml-auto h-8 w-24">
-                      <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock} />
+                      <QtyStepper value={qty} onChange={(n) => setQty(child.id, n)} disabled={!child.in_stock && !allowOutOfStock} />
                     </BuyGate>
                   </td>
                   <td className={`${TD} hidden sm:table-cell text-right text-foreground`}>

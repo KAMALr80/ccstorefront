@@ -69,7 +69,7 @@ export default function LoginPage() {
       if (status === 403 || message.toLowerCase().includes("pending")) {
         setIsPending(true);
       } else if (status === 401 || status === 422) {
-        setError("Invalid email or password. Please try again.");
+        setError("Invalid email, customer code or password. Please try again.");
       } else {
         setError("Something went wrong. Please try again.");
       }
@@ -123,15 +123,18 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="login-email-address" className="block text-[12px] font-medium text-foreground mb-1.5">
-              Email address
+              Email or customer code
             </label>
             <input id="login-email-address"
-              type="email"
+              type="text"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@company.com"
+              placeholder="you@company.com or CO0123"
               required
-              autoComplete="email"
+              autoComplete="username"
               className="w-full h-11 rounded-full border border-input bg-background px-5 text-[14px] text-foreground shadow-xs outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
             />
           </div>

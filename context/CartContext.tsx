@@ -60,6 +60,11 @@ interface CartContextValue {
   /** @deprecated kept for existing callers; same as `!isLoaded` / `refreshCart`. */
   isSyncingPrices: boolean;
   refreshPrices: () => Promise<void>;
+  /**
+   * True when the server takes out-of-stock lines as a backorder (cart API `allow_out_of_stock`). Unknown or older
+   * servers count as false, so out-of-stock lines stay blocked.
+   */
+  allowOutOfStock: boolean;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -104,6 +109,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [notices, setNotices] = useState<string[]>([]);
+  const [serverAllowsOutOfStock, setServerAllowsOutOfStock] = useState(false);
 
   const scope = userId ? `user:${userId}` : "guest";
   const scopeRef = useRef(scope);
@@ -123,6 +129,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (scopeRef.current !== forScope) return;
       addNotices(response.notices);
       lastSyncRef.current = Date.now();
+      setServerAllowsOutOfStock(response.data.allow_out_of_stock === true);
       if (pendingRef.current === 0) setItems(fromServerCart(response.data.items));
     },
     [addNotices]
@@ -361,8 +368,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const visibleItems = loadedFor === scope || (loadedFor === "guest" && userId !== null) ? items : [];
 
   const itemCount = visibleItems.reduce((sum, i) => sum + i.quantity, 0);
-  // Out-of-stock lines stay visible but are not part of the payable subtotal.
-  const subtotal = visibleItems.reduce((sum, i) => (i.in_stock === false ? sum : sum + i.price * i.quantity), 0);
+  // Only an account cart loaded from a server that says so takes backorders; a guest cart never does.
+  const allowOutOfStock = serverAllowsOutOfStock && userId !== null && loadedFor === scope;
+  // Out-of-stock lines stay visible; they count towards the subtotal only when they can be ordered (a backorder).
+  const subtotal = visibleItems.reduce((sum, i) => (i.in_stock === false && !allowOutOfStock ? sum : sum + i.price * i.quantity), 0);
 
   return (
     <CartContext.Provider
@@ -380,6 +389,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         refreshCart,
         isSyncingPrices: !isLoaded,
         refreshPrices: refreshCart,
+        allowOutOfStock,
       }}
     >
       {children}

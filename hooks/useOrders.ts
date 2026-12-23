@@ -45,6 +45,13 @@ export interface Order {
   billing?: OrderAddress;
   shipping?: OrderAddress;
   items?: OrderLine[];
+  /** "erp" when the detail is the ERP's live copy of the order, "gateway" when it is the stored copy. */
+  source?: "erp" | "gateway";
+  /** Only on the ERP's copy: its invoice number, the payment due date (pay term) and what has been paid. */
+  erp_invoice_no?: string | null;
+  due_date?: string | null;
+  amount_paid?: number | null;
+  amount_due?: number | null;
 }
 
 export interface OrdersMeta {
@@ -77,6 +84,8 @@ function parseOrder(raw: Record<string, unknown>): Order {
     shipping_total: raw.shipping_total != null ? n(raw.shipping_total) : null,
     total_tax: raw.total_tax != null ? n(raw.total_tax) : null,
     total: n(raw.total),
+    amount_paid: raw.amount_paid != null ? n(raw.amount_paid) : null,
+    amount_due: raw.amount_due != null ? n(raw.amount_due) : null,
     items,
   };
 }

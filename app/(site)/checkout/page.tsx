@@ -344,7 +344,7 @@ interface ModalState {
 export default function CheckoutPage() {
   const { isLoading } = useRequireApproved();
   const { user } = useAuth();
-  const { items, subtotal, refreshCart, isLoaded: cartLoaded } = useCart();
+  const { items, subtotal, refreshCart, isLoaded: cartLoaded, allowOutOfStock } = useCart();
   const { data: addresses = [] } = useAddresses();
   const router = useRouter();
 
@@ -403,7 +403,8 @@ export default function CheckoutPage() {
       setError("Your cart is empty.");
       return;
     }
-    if (items.some((item) => item.in_stock === false)) {
+    // Out of stock is fine when the server takes backorders; otherwise the order API would refuse it.
+    if (!allowOutOfStock && items.some((item) => item.in_stock === false)) {
       setError("Some items in your cart are out of stock. Please remove them from your cart first.");
       return;
     }
