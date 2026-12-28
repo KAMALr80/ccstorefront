@@ -63,3 +63,13 @@ describe("orderErrorMessage: no state", () => {
     expect(orderErrorMessage({ status: 422, data: { errors: { billing_state: ["required"] } } })).toBe(STATE_REQUIRED_MESSAGE);
   });
 });
+
+describe("product refusals that explain themselves", () => {
+  it.each(["price_missing", "insufficient_stock"])("shows the server's message for %s", (code) => {
+    expect(orderErrorMessage({ status: 422, data: { code, message: "Only 5 of Cola are available." } })).toBe("Only 5 of Cola are available.");
+  });
+
+  it("keeps the general message for an unknown code", () => {
+    expect(orderErrorMessage({ status: 422, data: { code: "other", message: "internal detail" } })).toBe(PRODUCT_UNAVAILABLE_MESSAGE);
+  });
+});

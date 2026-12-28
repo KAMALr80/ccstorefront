@@ -456,6 +456,8 @@ export default function CheckoutPage() {
     } catch (err: unknown) {
       const axiosErr = err as { response?: Parameters<typeof orderErrorMessage>[0] };
       setError(orderErrorMessage(axiosErr?.response));
+      // Stock or price changed since the cart was loaded: show the quantities the server allows now.
+      if (axiosErr?.response?.status === 422) void refreshCart();
       setSubmitting(false);
     }
   };

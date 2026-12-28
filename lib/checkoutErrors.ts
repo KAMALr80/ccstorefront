@@ -13,8 +13,11 @@ export const STATE_REQUIRED_MESSAGE =
 
 interface OrderErrorResponse {
   status?: number;
-  data?: { message?: string; errors?: Record<string, string[] | string> };
+  data?: { code?: string; message?: string; errors?: Record<string, string[] | string> };
 }
+
+/** Refusals whose message names the product and what to do, so the buyer sees it as it is. */
+const PRODUCT_CODES = ["price_missing", "insufficient_stock"];
 
 /** The order API requires billing_phone; saved addresses may not have one. */
 export function missingBillingPhone(address: { phone?: string | null } | null | undefined): boolean {
@@ -24,6 +27,8 @@ export function missingBillingPhone(address: { phone?: string | null } | null | 
 export function orderErrorMessage(response: OrderErrorResponse | undefined): string {
   if (response?.status === 403) return NOT_APPROVED_MESSAGE;
   if (response?.status !== 422) return GENERIC_ORDER_ERROR;
+
+  if (response.data?.message && PRODUCT_CODES.includes(response.data.code ?? "")) return response.data.message;
 
   const errors = response.data?.errors;
   const fields = errors ? Object.keys(errors) : [];
