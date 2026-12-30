@@ -8,6 +8,7 @@ import { useCart } from "@/context/CartContext";
 import { useSiteConfig } from "@/context/SiteConfigContext";
 import { useCategories } from "@/hooks/useCategories";
 import { useWishlistCount } from "@/hooks/useWishlist";
+import { menuCategories } from "@/lib/categoryMenu";
 import { CmsImage, formatPrice, useLabel, useSiteHref } from "./site";
 import { useStoreState } from "./StoreState";
 import { AccountMenu } from "./AccountMenu";
@@ -167,7 +168,7 @@ function NavigationBar() {
 }
 
 /**
- * The "All Categories" menu: the live category tree from the backend. Each category opens its listing page
+ * The "All Categories" menu: a few categories of the live tree (see menuCategories); /shop lists them all. Each category opens its listing page
  * (/category/{id}, the shop filtered to that category); hovering a category shows its sub-categories.
  * Icons are set on each category in the admin (an all_categories entry with a category_id can override one);
  * all_categories entries without a category_id are shown as extra links under the tree.
@@ -185,7 +186,7 @@ function CategoryMenu({ onNavigate }: { onNavigate: () => void }) {
   return (
     <>
       {isLoading && categories.length === 0 && <div className="px-5 py-2.5 text-sm text-cs-muted">…</div>}
-      {categories.map((category) => {
+      {menuCategories(categories, site).map((category) => {
         const children = category.children ?? [];
         return (
           <div key={category.id} className="group/cat relative">
@@ -195,7 +196,7 @@ function CategoryMenu({ onNavigate }: { onNavigate: () => void }) {
               {children.length > 0 && <i className="fa-solid fa-chevron-right text-[10px] text-cs-muted" />}
             </Link>
             {children.length > 0 && (
-              <div className="invisible absolute left-full top-0 z-50 -ml-1 w-64 max-lg:hidden rounded-[1rem] border border-cs-border bg-white py-2.5 opacity-0 shadow-xl transition group-hover/cat:visible group-hover/cat:opacity-100">
+              <div className="invisible absolute left-full top-0 z-50 -ml-1 max-h-[60vh] w-64 overflow-y-auto overscroll-contain max-lg:hidden rounded-[1rem] border border-cs-border bg-white py-2.5 opacity-0 shadow-xl transition group-hover/cat:visible group-hover/cat:opacity-100">
                 <Link href={`/category/${category.id}`} onClick={onNavigate} className="block px-5 py-2 text-xs font-bold uppercase tracking-wider text-cs-red hover:underline">
                   {category.name}
                 </Link>

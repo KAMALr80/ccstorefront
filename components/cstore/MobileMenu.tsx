@@ -8,6 +8,7 @@ import { useSiteConfig } from "@/context/SiteConfigContext";
 import { useCategories } from "@/hooks/useCategories";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useWishlistCount } from "@/hooks/useWishlist";
+import { menuCategories } from "@/lib/categoryMenu";
 import { ACCOUNT_LINKS, useSignOut } from "./AccountMenu";
 import { CmsImage, useLabel, useSiteHref } from "./site";
 import { useStoreState } from "./StoreState";
@@ -142,7 +143,7 @@ function Panel({ onClose }: { onClose: () => void }) {
         <div>
           <p className={heading}>{site.all_categories_label || label("categories", "Categories")}</p>
           {isLoading && categories.length === 0 && <div className="mx-5 h-10 animate-pulse rounded-[0.75rem] bg-cs-bg" />}
-          {categories.map((category) => {
+          {menuCategories(categories, site).map((category) => {
             const children = category.children ?? [];
             const isOpen = expanded === category.id;
             return (

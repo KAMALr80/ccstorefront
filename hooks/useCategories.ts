@@ -10,6 +10,7 @@ export interface Category {
   /** Font Awesome class for the All Categories menu, set per category in the admin. */
   icon?: string | null;
   products_count?: number;
+  sort_order?: number;
   parent_id?: number | null;
   children?: Category[];
 }
